@@ -1,0 +1,69 @@
+{
+  "patch_id": "P1b_ec_packet_gates",
+  "priority": "P1",
+  "title": "局部解除 cmd 0x35 & cmd 0x28 EC 状态包清洗调用点门控（0xa86cf0 & 0xa86e68）",
+  "recommended": false,
+  "firmware_version": "ILCE-7CM2 2.01 ALLLANG",
+  "target_binary": "cpapp-b.bin",
+  "orig_sha256": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428",
+  "bodydata_sha256": "eb4943e6099754d64deaef5047942e9bfe258f232d0b7bc39fa23b3cd10e1e31",
+  "hunks": [
+    {
+      "va": 11037936,
+      "file_offset": 9956592,
+      "orig_hex": "02d1",
+      "patched_hex": "02e0",
+      "orig_asm": "bne 0xa86cf8",
+      "patched_asm": "b 0xa86cf8",
+      "thumb2_boundary": "单条 16-bit Thumb 条件分支 BNE (2B) -> 单条 16-bit Thumb 无条件短跳转 B (2B)，目标同为 PC+4+4=0xa86cf8",
+      "reg_flag_impact": "无条件跳转不修改任何通用寄存器或 CPSR；跳过 0xa86cf2..0xa86cf7（0xa993f4 调用），抵达 0xa86cf8 时 r4/r5/r6/r8/r9 完整保留",
+      "kind": "code"
+    },
+    {
+      "va": 11038312,
+      "file_offset": 9956968,
+      "orig_hex": "02d1",
+      "patched_hex": "02e0",
+      "orig_asm": "bne 0xa86e70",
+      "patched_asm": "b 0xa86e70",
+      "thumb2_boundary": "单条 16-bit Thumb 条件分支 BNE (2B) -> 单条 16-bit Thumb 无条件短跳转 B (2B)，目标同为 PC+4+4=0xa86e70",
+      "reg_flag_impact": "不修改任何寄存器或 CPSR；跳过 0xa86e6a..0xa86e6f（0xa993ca 调用），抵达 0xa86e70 时 r4/r5/r6/r8 完整保留",
+      "kind": "code"
+    }
+  ],
+  "control_flow_change": "在 cmd 0x35 解析器 0xa86ca6 与 cmd 0x28 解析器 0xa86e30 中，无论 Z-Flag 值如何均跳过清洗子函数 0xa993f4 / 0xa993ca，直接进入 EC 环形缓冲写入。",
+  "restriction_lifted": "单锁生效：保留第三方镜头 cmd 0x35/0x28 的 buf[0x09] 原始状态位（不再强置 bit 0=1 并抹除 bits 7:3）、保留 cmd 0x35 buf[0x24..0x27] (4B) 及 cmd 0x28 buf[0x18..0x20] (9B) + buf[0x23] (1B) 并透传至 0x1ac09f6 环形缓冲。",
+  "impact_scope": "仅影响 cmd 0x35/0x28 EC/光圈曝光状态包路径（非 AF-C 异步驱动核心路径）；不修改 0xa9902a() 或 LensModelID。",
+  "sony_lens_impact": "无任何行为变化（Z=0 原即跳转至 0xa86cf8 / 0xa86e70）。",
+  "legacy_3p_safety": "中（需确认旧第三方镜头在 cmd 0x28 buf[0x18..0x20] 未填充垃圾字节，否则下游 0xa84d8e/0xa84db0 可能读入异常值）。",
+  "rollback_method": "将 raw 0x97ecf0 与 raw 0x97ee68 恢复为 02 d1，并校验 cpapp-b.bin SHA256。",
+  "verified_scope": [
+    "STATIC_CONFIRMED: objdump 核验 BNE->B 编码与跳转偏移 +4",
+    "EMULATION_CONFIRMED: Thumb-2 仿真确认 0x1ac09f6[0x0e..0x16] 与 buf[0x09] 完整保留且 Sony 零变化"
+  ],
+  "unverified_scope": [
+    "HARDWARE_CONFIRMED: 未在真机验证实镜 cmd 0x28/0x35 保留字段对曝光/光圈的长期稳定性"
+  ],
+  "patched_in_memory_sha256": "7cb8ab7ab670820b866a3775089d0a2b98c1676d76b185da1324c75f554ecff4",
+  "objdump_verification": [
+    {
+      "va": "0xa86cf0",
+      "file_offset": "0x97ecf0",
+      "len": 2,
+      "orig_hex": "02d1",
+      "patched_hex": "02e0",
+      "orig_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmphes_td67.elf:\tfile format elf32-littlearm | a86cf0: d102         \tbne\t0xa86cf8 <.text+0x8>    @ imm = #0x4",
+      "patched_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmpweqgdi8w.elf:\tfile format elf32-littlearm | a86cf0: e002         \tb\t0xa86cf8 <.text+0x8>    @ imm = #0x4"
+    },
+    {
+      "va": "0xa86e68",
+      "file_offset": "0x97ee68",
+      "len": 2,
+      "orig_hex": "02d1",
+      "patched_hex": "02e0",
+      "orig_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmp105ojqcx.elf:\tfile format elf32-littlearm | a86e68: d102         \tbne\t0xa86e70 <.text+0x8>    @ imm = #0x4",
+      "patched_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmplely3mu9.elf:\tfile format elf32-littlearm | a86e68: e002         \tb\t0xa86e70 <.text+0x8>    @ imm = #0x4"
+    }
+  ],
+  "safety_notice": "OFFLINE RESEARCH PATCH ONLY. Do NOT flash to camera hardware. Original cpapp-b.bin must remain unmodified."
+}

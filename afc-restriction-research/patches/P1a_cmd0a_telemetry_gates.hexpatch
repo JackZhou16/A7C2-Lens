@@ -1,0 +1,8 @@
+# Offline Research Patch: P1a_cmd0a_telemetry_gates (P1)
+# Target: cpapp-b.bin (ILCE-7CM2 2.01 ALLLANG)
+# Original SHA256: f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428
+# Expected Patched Copy SHA256: d8258950a94bbe6f544f74c5b95e33663f68b771beff56c2ad9b3360c318da03
+# WARNING: Research & local emulation ONLY. Never overwrite original firmware or flash camera.
+
+VA=0x00a9200c OFFSET=0x0098a00c ORIG=40f08280 NEW=00bf00bf # bne.w 0xa92114 -> nop; nop
+VA=0x00a9217a OFFSET=0x0098a17a ORIG=98bb NEW=00bf # cbnz r0, 0xa921e4 -> nop

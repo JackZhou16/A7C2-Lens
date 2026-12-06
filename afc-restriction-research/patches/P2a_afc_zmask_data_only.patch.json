@@ -1,0 +1,49 @@
+{
+  "patch_id": "P2a_afc_zmask_data_only",
+  "priority": "P2",
+  "title": "[推荐主补丁] 仅修改 AF-C 异步驱动/高频位置/驱动频率专用命令掩码（0x404e70 纯数据 4 字节）",
+  "recommended": true,
+  "firmware_version": "ILCE-7CM2 2.01 ALLLANG",
+  "target_binary": "cpapp-b.bin",
+  "orig_sha256": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428",
+  "bodydata_sha256": "eb4943e6099754d64deaef5047942e9bfe258f232d0b7bc39fa23b3cd10e1e31",
+  "hunks": [
+    {
+      "va": 4214384,
+      "file_offset": 3133040,
+      "orig_hex": "000c0000",
+      "patched_hex": "ff0f0040",
+      "orig_asm": ".byte 0x00, 0x0c, 0x00, 0x00  @ z_mask[8..11] (仅允许 0x4b, 0x4c)",
+      "patched_asm": ".byte 0xff, 0x0f, 0x00, 0x40  @ z_mask[8..11] (按镜头实际声明放行 0x41..0x4a & 0x5f)",
+      "thumb2_boundary": "纯只读常量数据表（13 字节 z_mask 0x404e68..0x404e74 的第 8..11 字节），修改 0 条机器指令，零指令边界风险",
+      "reg_flag_impact": "零代码修改，无任何寄存器或 CPSR 副作用；0x404e38 (cbz r2, 0x404e60) 仍强制先与镜头自身 cmd 0x01 声明位图按位与",
+      "kind": "data"
+    }
+  ],
+  "control_flow_change": "在 0x404de0(cmd_id) 中，对 Z=1 第三方镜头仅额外允许其自身 cmd 0x01 已声明的 11 条 AF-C 专用命令：0x41/0x42 (PosCycle 子 VSync 位置回报)、0x43 (异步 BL:MOVE_FC)、0x44..0x49 (异步速度驱动 MoveFcVel2/搜索/立即完成)、0x4a (连拍 AF 同步) 与 0x5f (LENS_DRIVE_FREQUENCY_A)；其余 21 条非 AF-C 扩展命令（0x4e..0x5e、0x60..0x63）继续保持封禁。",
+  "restriction_lifted": "一次性且最小范围解除全部 87 处 AF-C 异步能力闸门（0xa98ace 44 处、0xa98b02 19 处、0xa98b50 1 处、0xa98b6c 13 处、0xa98b88 4 处、0xa98ba4 6 处），使支持异步命令的现代第三方镜头从 VSync 同步队列（cmd 0x1d/0x3c）切回即时异步通道（0x406238 -> cmd 0x43/0x49/0x41）并启用 0xa5be82 快速完成路径。",
+  "impact_scope": "仅影响 0x404de0 对 Z=1 镜头的 11 条 AF-C 命令支持位；保留真实 LensModelID、保留 Z-Flag、不触碰 DividedInfo / 呼吸补偿 / 协同防抖 / 光圈驱动力表 / 畸变表。",
+  "sony_lens_impact": "绝对零影响（Z=0 路径在 0x404e36 跳转至 0xf8f997 normal_mask，根本不读取 0x404e68 z_mask）。",
+  "legacy_3p_safety": "极高（Group F 未在 cmd 0x01 声明 0x41..0x4a/0x5f 的旧第三方镜头在 0x404e38 即被过滤返回 0，自动安全回退至同步 cmd 0x1d/0x3c）。",
+  "rollback_method": "将 raw 0x2fce70..0x2fce73 恢复为 00 0c 00 00，校验 cpapp-b.bin SHA256。",
+  "verified_scope": [
+    "STATIC_CONFIRMED: 逐位核验 0x404e68 13B 掩码位映射及 87 处下游消费方",
+    "EMULATION_CONFIRMED: Thumb-2 仿真证实 Sigma 切入 0x41/0x43/0x49 异步通路、Sony 100% 零变化、Group F 100% 安全回退"
+  ],
+  "unverified_scope": [
+    "HARDWARE_CONFIRMED: 需真机非侵入总线抓包确认目标 Sigma/Tamron 实镜 cmd 0x01 是否真正置位 0x41..0x4a/0x5f 及固件对异步帧时序的兼容度"
+  ],
+  "patched_in_memory_sha256": "cb331a07ba7c4dedb082a8ab3d52aac3530d29e288bb2683a0ee5548825f8f66",
+  "objdump_verification": [
+    {
+      "va": "0x404e70",
+      "file_offset": "0x2fce70",
+      "len": 4,
+      "orig_hex": "000c0000",
+      "patched_hex": "ff0f0040",
+      "orig_disasm": ".byte 0x00, 0x0c, 0x00, 0x00  @ z_mask[8..11] (仅允许 0x4b, 0x4c)",
+      "patched_disasm": ".byte 0xff, 0x0f, 0x00, 0x40  @ z_mask[8..11] (按镜头实际声明放行 0x41..0x4a & 0x5f)"
+    }
+  ],
+  "safety_notice": "OFFLINE RESEARCH PATCH ONLY. Do NOT flash to camera hardware. Original cpapp-b.bin must remain unmodified."
+}

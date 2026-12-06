@@ -1,0 +1,7 @@
+# Offline Research Patch: P2a_afc_zmask_data_only (P2)
+# Target: cpapp-b.bin (ILCE-7CM2 2.01 ALLLANG)
+# Original SHA256: f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428
+# Expected Patched Copy SHA256: cb331a07ba7c4dedb082a8ab3d52aac3530d29e288bb2683a0ee5548825f8f66
+# WARNING: Research & local emulation ONLY. Never overwrite original firmware or flash camera.
+
+VA=0x00404e70 OFFSET=0x002fce70 ORIG=000c0000 NEW=ff0f0040 # .byte 0x00, 0x0c, 0x00, 0x00  @ z_mask[8..11] (仅允许 0x4b, 0x4c) -> .byte 0xff, 0x0f, 0x00, 0x40  @ z_mask[8..11] (按镜头实际声明放行 0x41..0x4a & 0x5f)

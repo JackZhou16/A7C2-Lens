@@ -1,0 +1,89 @@
+{
+  "patch_id": "P3_cmd06_afc_feedback",
+  "priority": "P3",
+  "title": "仅在 0xa9951c 保留 cmd 0x06 field 0x41 AF-C 反馈控制参数（次级位置与 2-bit 序号位）",
+  "recommended": false,
+  "firmware_version": "ILCE-7CM2 2.01 ALLLANG",
+  "target_binary": "cpapp-b.bin",
+  "orig_sha256": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428",
+  "bodydata_sha256": "eb4943e6099754d64deaef5047942e9bfe258f232d0b7bc39fa23b3cd10e1e31",
+  "hunks": [
+    {
+      "va": 11113838,
+      "file_offset": 10032494,
+      "orig_hex": "c170",
+      "patched_hex": "00bf",
+      "orig_asm": "strb r1, [r0, #3]   @ 清零 cmd 0x06 field 0x41[3] ([0x19f2ecc+0x04] 高字节)",
+      "patched_asm": "nop",
+      "thumb2_boundary": "16-bit Thumb STRB (2B) -> 16-bit NOP (2B)",
+      "reg_flag_impact": "r0/r1/CPSR 零变化",
+      "kind": "code"
+    },
+    {
+      "va": 11113840,
+      "file_offset": 10032496,
+      "orig_hex": "8170",
+      "patched_hex": "00bf",
+      "orig_asm": "strb r1, [r0, #2]   @ 清零 cmd 0x06 field 0x41[2] ([0x19f2ecc+0x04] 低字节)",
+      "patched_asm": "nop",
+      "thumb2_boundary": "16-bit Thumb STRB (2B) -> 16-bit NOP (2B)",
+      "reg_flag_impact": "r0/r1/CPSR 零变化",
+      "kind": "code"
+    },
+    {
+      "va": 11113844,
+      "file_offset": 10032500,
+      "orig_hex": "01f01001",
+      "patched_hex": "01f07001",
+      "orig_asm": "and r1, r1, #0x10   @ 抹除 field 0x41[4] bits[6:5] (0xa5f958 读取)",
+      "patched_asm": "and r1, r1, #0x70   @ 保留 bits[6:4]，继续屏蔽未知 bits 7,3:0",
+      "thumb2_boundary": "32-bit Thumb-2 AND (imm12) 4B -> 同长 32-bit AND (imm12) 4B，仅改 imm8 0x10->0x70",
+      "reg_flag_impact": "S=0 不修改 CPSR，r1 保留 bits[6:4] 供 0xa5f958 正确读取 2-bit 状态序号",
+      "kind": "code"
+    }
+  ],
+  "control_flow_change": "在 VSync cmd 0x06 清洗器 0xa9951c 内部不改变控制流，仅停止抹除 field 0x41 的辅助对焦位置（[0x19f2ecc+0x04]）及 0xa5f958 所读的 bits[6:5] 状态字段；field 0x40/0x42/0x43/0x44 其余清洗规则保持不变。",
+  "restriction_lifted": "解除每帧 VSync 对 cmd 0x06 field 0x41 对焦反馈字节 [2..3] 与 byte[4] bits[6:5] 的覆盖清洗，使 AF-C 反馈状态机读取到镜头真实回报值。",
+  "impact_scope": "仅限 Z=1 镜头在 VSync 收到 cmd 0x06 field 0x41 时生效；不修改非对焦字段。",
+  "sony_lens_impact": "绝对零影响（Z=0 路径在 0x4057a4 跳过 0xa9951c）。",
+  "legacy_3p_safety": "中高（仅保留 bits[6:4] 与次级位置字，仍屏蔽未知位 7,3:0；但需真机确认旧镜 field 0x41[2..3] 语义稳定）。",
+  "rollback_method": "将 raw 0x99156e 恢复为 c1 70、0x991570 恢复为 81 70、0x991574 恢复为 01 f0 10 01，校验 SHA256。",
+  "verified_scope": [
+    "STATIC_CONFIRMED: objdump 核验 3 处指令编码与 0xa5f958 消费者偏移",
+    "EMULATION_CONFIRMED: Thumb-2 仿真证实 field 0x41 次级位置与 0xa5f958 返回值恢复，Sony 零变化"
+  ],
+  "unverified_scope": [
+    "HARDWARE_CONFIRMED: 未在真机验证实镜 field 0x41[2..4] 在连拍追踪下的数值一致性"
+  ],
+  "patched_in_memory_sha256": "e7f0a395cfe78cb396f0ca2c92e381b2696b3ff99098f03ef732706ee82cc298",
+  "objdump_verification": [
+    {
+      "va": "0xa9956e",
+      "file_offset": "0x99156e",
+      "len": 2,
+      "orig_hex": "c170",
+      "patched_hex": "00bf",
+      "orig_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmp5asavqq6.elf:\tfile format elf32-littlearm | a9956e: 70c1         \tstrb\tr1, [r0, #0x3]",
+      "patched_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmp9pgiuy1i.elf:\tfile format elf32-littlearm | a9956e: bf00         \tnop"
+    },
+    {
+      "va": "0xa99570",
+      "file_offset": "0x991570",
+      "len": 2,
+      "orig_hex": "8170",
+      "patched_hex": "00bf",
+      "orig_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmp5xbspohs.elf:\tfile format elf32-littlearm | a99570: 7081         \tstrb\tr1, [r0, #0x2]",
+      "patched_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmptmpk81eb.elf:\tfile format elf32-littlearm | a99570: bf00         \tnop"
+    },
+    {
+      "va": "0xa99574",
+      "file_offset": "0x991574",
+      "len": 4,
+      "orig_hex": "01f01001",
+      "patched_hex": "01f07001",
+      "orig_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmp41df70su.elf:\tfile format elf32-littlearm | a99574: f001 0110    \tand\tr1, r1, #0x10",
+      "patched_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmpn0hz98ks.elf:\tfile format elf32-littlearm | a99574: f001 0170    \tand\tr1, r1, #0x70"
+    }
+  ],
+  "safety_notice": "OFFLINE RESEARCH PATCH ONLY. Do NOT flash to camera hardware. Original cpapp-b.bin must remain unmodified."
+}

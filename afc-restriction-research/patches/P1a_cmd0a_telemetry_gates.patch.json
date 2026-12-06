@@ -1,0 +1,69 @@
+{
+  "patch_id": "P1a_cmd0a_telemetry_gates",
+  "priority": "P1",
+  "title": "局部解除 cmd 0x0a 遥测位图两处目标调用点门控（0xa9200c & 0xa9217a）",
+  "recommended": false,
+  "firmware_version": "ILCE-7CM2 2.01 ALLLANG",
+  "target_binary": "cpapp-b.bin",
+  "orig_sha256": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428",
+  "bodydata_sha256": "eb4943e6099754d64deaef5047942e9bfe258f232d0b7bc39fa23b3cd10e1e31",
+  "hunks": [
+    {
+      "va": 11083788,
+      "file_offset": 10002444,
+      "orig_hex": "40f08280",
+      "patched_hex": "00bf00bf",
+      "orig_asm": "bne.w 0xa92114",
+      "patched_asm": "nop; nop",
+      "thumb2_boundary": "单条 32-bit Thumb-2 条件分支 (4B, 2B 对齐) -> 两条 16-bit Thumb NOP (2B+2B=4B)，无跨指令边界破坏",
+      "reg_flag_impact": "r0..r12 与 CPSR(N,Z,C,V) 零修改；原 0xa9200a cmp r0,#0 产生的标志位直接跌落至 0xa92010 并被后续 tst.w 覆盖",
+      "kind": "code"
+    },
+    {
+      "va": 11084154,
+      "file_offset": 10002810,
+      "orig_hex": "98bb",
+      "patched_hex": "00bf",
+      "orig_asm": "cbnz r0, 0xa921e4",
+      "patched_asm": "nop",
+      "thumb2_boundary": "单条 16-bit Thumb CBNZ 指令 (2B, 2B 对齐) -> 单条 16-bit Thumb NOP (2B)，边界完全一致",
+      "reg_flag_impact": "CBNZ 本身不读写 CPSR；替换为 NOP 后 r0..r12 与 CPSR 零变化，随后 0xa9217c cmp.w r8,#5 立即重写标志位",
+      "kind": "code"
+    }
+  ],
+  "control_flow_change": "在 0xa91e96 内部，使 Z=1 第三方镜头不再跳过 0xa92010..0xa92113（cmd 0x05 字段 0x12/0x13/0x14/0x18 判定块）及 0xa9217c..0xa921e3（cmd 0x06 字段 0x48/0x49/0x4a 判定块）。",
+  "restriction_lifted": "仅解除 0xa91e96 内两处局部遥测位图跳过分支；反事实实验 E1 证实因上游双锁（0xa99352 清零 P[0x15b..0x161] 及 z_mask 清零 support[0x5a]），单独打 P1a 不会实际置位这 7 个比特，必须配合能力位保留才生效。",
+  "impact_scope": "仅限 cmd 0x0a VSync 遥测位图构建函数 0xa91e96；不修改 0xa9902a()、LensModelID 或任何控制路径。",
+  "sony_lens_impact": "无任何行为变化（Z=0 路径原即不跳转，NOP 与未跳转分支完全等价）。",
+  "legacy_3p_safety": "高（Group F 不支持能力位的镜头因 P[0x15b..0x161]=0、support[0x5a]=0 仍自动保持 0，不会错误请求不支持的字段）。",
+  "rollback_method": "将 raw 0x98a00c 恢复为 40 f0 82 80，raw 0x98a17a 恢复为 98 bb，并校验 cpapp-b.bin SHA256 == f5a47758...56a1428。",
+  "verified_scope": [
+    "STATIC_CONFIRMED: objdump 逐字节核验 Thumb-2 指令边界与编码",
+    "EMULATION_CONFIRMED: Thumb-2 仿真验证双锁效应、Sony 零变化与 Group F 安全回退"
+  ],
+  "unverified_scope": [
+    "HARDWARE_CONFIRMED: 未在真机执行刷写或实镜总线抓包"
+  ],
+  "patched_in_memory_sha256": "d8258950a94bbe6f544f74c5b95e33663f68b771beff56c2ad9b3360c318da03",
+  "objdump_verification": [
+    {
+      "va": "0xa9200c",
+      "file_offset": "0x98a00c",
+      "len": 4,
+      "orig_hex": "40f08280",
+      "patched_hex": "00bf00bf",
+      "orig_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmp1djn5ytj.elf:\tfile format elf32-littlearm | a9200c: f040 8082    \tbne.w\t0xa92114 <.text+0x108>  @ imm = #0x104",
+      "patched_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmp5onlb4_t.elf:\tfile format elf32-littlearm | a9200c: bf00         \tnop | a9200e: bf00         \tnop"
+    },
+    {
+      "va": "0xa9217a",
+      "file_offset": "0x98a17a",
+      "len": 2,
+      "orig_hex": "98bb",
+      "patched_hex": "00bf",
+      "orig_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmp4jnkyhte.elf:\tfile format elf32-littlearm | a9217a: bb98         \tcbnz\tr0, 0xa921e4 <.text+0x6a> @ imm = #0x66",
+      "patched_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmp8r5iflfq.elf:\tfile format elf32-littlearm | a9217a: bf00         \tnop"
+    }
+  ],
+  "safety_notice": "OFFLINE RESEARCH PATCH ONLY. Do NOT flash to camera hardware. Original cpapp-b.bin must remain unmodified."
+}

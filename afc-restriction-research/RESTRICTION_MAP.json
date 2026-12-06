@@ -1,0 +1,204 @@
+{
+  "schema_version": "2.0.0",
+  "phase": "Phase 6 — Sony A7C II AF-C Restriction Reverse Engineering & Patch Research",
+  "firmware": {
+    "model": "Sony ILCE-7CM2 (A7C II)",
+    "version": "2.01 ALLLANG",
+    "soc": "CXD90057_k8",
+    "bodydata_sha256": "eb4943e6099754d64deaef5047942e9bfe258f232d0b7bc39fa23b3cd10e1e31",
+    "cpapp_b_sha256": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428",
+    "appfw_so_sha256": "2ea02f7ecbc5bb917316fe8ef4ce5ffd87eb66efaae78ba2ce11420552df539b",
+    "cp_load_base": "0x108000"
+  },
+  "evidence_taxonomy": [
+    "STATIC_CONFIRMED",
+    "EMULATION_CONFIRMED",
+    "HARDWARE_CONFIRMED",
+    "HYPOTHESIS",
+    "NOT_VERIFIED"
+  ],
+  "restrictions": [
+    {
+      "id": "AFC-R01",
+      "layer": "L0_Identity_Classifier",
+      "title": "第三方镜头身份判定引擎（Z-Flag 生产者 0xa98fe8 与读取器 0xa9902a）",
+      "module": "cpapp-b.bin",
+      "va": "0xa98fe8 / 0xa9902a",
+      "file_offset": "0x990fe8 / 0x99102a",
+      "ram_state": "0x1b1ad1d (Z-Flag byte); 0x1211317 (ctx[0x17] 3-state override = 0x00 in retail)",
+      "trigger_predicate": "ctx[0x17]==0 ? (((LensModelID & 0x0FFF) != 0x0FFF) && ((LensModelID >> 14) > 2)) : (ctx[0x17]==1 ? 1 : 0)",
+      "caller_inventory": {
+        "direct_bl_callers": 12,
+        "indirect_function_pointer_refs": 0,
+        "callers": [
+          "0x404e26", "0x4056ec", "0x4057a0", "0x407a22",
+          "0x40ad2e", "0x40afba", "0x40ba00", "0x40bb06",
+          "0xa86cea", "0xa86e62", "0xa92002", "0xa92176"
+        ]
+      },
+      "is_necessary_compatibility_protection": "PARTIAL — 隔离未知旧第三方协议存在合理初衷，但按 LensModelID bits[15:14]==0b11 一刀切忽略了镜头在 cmd 0x01/0x3d 中显式声明的能力位。",
+      "evidence": ["STATIC_CONFIRMED", "EMULATION_CONFIRMED"],
+      "hardware_status": "NOT_VERIFIED",
+      "mapped_patches": ["P4_local_z_proxy_cmd_filter"]
+    },
+    {
+      "id": "AFC-R02",
+      "layer": "L1_Async_LIF_Command_Mask",
+      "title": "AF-C 异步对焦/子 VSync 位置回报/驱动频率命令封禁（z_mask 0x404e68）",
+      "module": "cpapp-b.bin",
+      "va": "0x404de0 (callsite 0x404e26, data 0x404e68..0x404e74)",
+      "file_offset": "0x2fcde0 (callsite 0x2fce26, data 0x2fce68..0x2fce74)",
+      "orig_bytes_hex": "ffffffffffffffff000c000000",
+      "blocked_afc_commands": ["0x41", "0x42", "0x43", "0x44", "0x45", "0x46", "0x47", "0x48", "0x49", "0x4a", "0x5f"],
+      "blocked_other_commands": ["0x4e", "0x4f", "0x50", "0x51", "0x52", "0x53", "0x54", "0x55", "0x56", "0x57", "0x58", "0x59", "0x5a", "0x5b", "0x5c", "0x5d", "0x5e", "0x60", "0x61", "0x62", "0x63"],
+      "downstream_afc_gates": {
+        "0xa98ace_canPosCycle_0x41_0x42": 44,
+        "0xa98b02_canAsyncBL_0x44_0x49": 19,
+        "0xa98b50_canCmd44": 1,
+        "0xa98b6c_canCmd4a": 13,
+        "0xa98b88_canCmd43": 4,
+        "0xa98ba4_canCmd4aOr5": 6,
+        "direct_0xa5d830_family_cmd43": 5,
+        "direct_0xa5bd24_0xa5be82_cmd49": 2,
+        "direct_0x404a6c_cmd5f": 1,
+        "total_direct_afc_sites": 95
+      },
+      "afc_impact": "强制第三方镜头由即时异步通道（0x406238 -> cmd 0x43/0x49/0x41/0x5f，子 VSync 派发与快速完成）降级为每 VSync 仅一次的同步队列（0xa5c366 -> cmd 0x1d/0x1f/0x3c），同时禁用子 VSync 多段位置回报 PosCycle（0x41）与 0xa5be82 快速完成分支。",
+      "is_necessary_compatibility_protection": "NO (for lenses advertising cmd 0x01 bits) — 0x404e38 (cbz r2) 在应用 z_mask 前已严格检查镜头自身 cmd 0x01 声明位，不支持异步命令的旧镜无需 z_mask 也会自动回退。",
+      "evidence": ["STATIC_CONFIRMED", "EMULATION_CONFIRMED"],
+      "hardware_status": "NOT_VERIFIED",
+      "mapped_patches": ["P2a_afc_zmask_data_only", "P4_local_z_proxy_cmd_filter"]
+    },
+    {
+      "id": "AFC-R03",
+      "layer": "L2_cmd3d_Capability_Sanitizer",
+      "title": "cmd 0x3d AF-C 扩展能力位全量清零（0xa99352 抹除 P[0x160]/P[0x162]/P[0x176..177]）",
+      "module": "cpapp-b.bin",
+      "va": "0xa99352 (callsite 0x40afba)",
+      "file_offset": "0x991352 (callsite 0x302fba)",
+      "affected_afc_fields": [
+        {
+          "field": "P[0x160] bit 7",
+          "consumers": ["0xa4adee (7 callers)", "0xa4ae1a (3 callers)", "0xa4ae48 (0xa5e9a6)"],
+          "effect": "将对焦目标/行程上限从 16-bit 0xFFFF 强制限幅至 15-bit 0x7FFF"
+        },
+        {
+          "field": "P[0x162] bit 0",
+          "consumers": ["0x3e9cd4 (cmd 0x43 BL:MOVE_FC builder)"],
+          "effect": "禁用 cmd 0x43 载荷内扩展 16-bit 参数字段与 bit 15 标志"
+        },
+        {
+          "field": "P[0x162] bit 1",
+          "consumers": ["0x3eaee0 (PosCycle 扩展模式)"],
+          "effect": "禁用 PosCycle 扩展模式分支"
+        },
+        {
+          "field": "P[0x176..0x177]",
+          "consumers": ["0xa8ddbc/0xa8ddc0 (0xa8dd8e -> 0x404a6c cmd 0x5f)"],
+          "effect": "最大镜头驱动频率清零，与 z_mask 共同构成 cmd 0x5f 双锁"
+        },
+        {
+          "field": "P[0x15b] bits 4,7 / P[0x15c] bit 5 / P[0x15d] bits 4,5,7 / P[0x161] bit 6",
+          "consumers": ["0xa91e96 (cmd 0x0a builder)"],
+          "effect": "与 0xa92002 / 0xa92176 构成 cmd 0x0a 7 个遥测字段的双锁"
+        }
+      ],
+      "is_necessary_compatibility_protection": "NO (for P[0x160]/P[0x162]/P[0x176..177] when lens reports accurate cmd 0x3d) — 旧镜（Group F）原生上报 0，不清洗也安全回退。",
+      "evidence": ["STATIC_CONFIRMED", "EMULATION_CONFIRMED"],
+      "hardware_status": "NOT_VERIFIED",
+      "mapped_patches": ["P2b_cmd3d_afc_caps"]
+    },
+    {
+      "id": "AFC-R04",
+      "layer": "L3_cmd08_Mechanics_Sanitizer",
+      "title": "cmd 0x08 机械/时序参数清洗（0xa99082 掩码 P[0x51..0x54] 并覆写 P[0x64..0x10d]）",
+      "module": "cpapp-b.bin",
+      "va": "0xa99082 (callsite 0x40ad2e)",
+      "file_offset": "0x991082 (callsite 0x302d2e)",
+      "raw_logic": "P[0x51..0x53] &= 0x077d56 (清零 P[0x51] bit 5 禁用 cmd 0x06 field 0x47 动态端位限幅 @ 0x1364c0 & 0xa92162), P[0x52] |= 0x80, P[0x54] &= 0x03, P[0x64..0x10d] 覆写为通用回退常量表（0x16, 0xe0/0x43, 0x08/0x32/0x25/0x40/0x2f 等）并清零 P[0xf8..0x106]。",
+      "is_necessary_compatibility_protection": "PARTIAL — 对未遵循索尼完整 cmd 0x08 机械表的旧镜提供保守默认参数，防止除零或异常限位；对现代第三方镜则会丢弃其真实机械标定参数。",
+      "evidence": ["STATIC_CONFIRMED", "EMULATION_CONFIRMED"],
+      "hardware_status": "NOT_VERIFIED",
+      "mapped_patches": []
+    },
+    {
+      "id": "AFC-R05",
+      "layer": "L4_cmd0a_Telemetry_Gates",
+      "title": "cmd 0x0a 遥测位图两处目标调用点门控（0xa92002 & 0xa92176，存在上游双锁）",
+      "module": "cpapp-b.bin",
+      "va": "0xa92002 (branch 0xa9200c) & 0xa92176 (branch 0xa9217a)",
+      "file_offset": "0x98a002 (0x98a00c) & 0x98a176 (0x98a17a)",
+      "skipped_fields": {
+        "0xa92002_cmd05": ["0x12 (4B -> ring+0x5a -> [0x19f2ecc+0x4c/4e])", "0x13 (4B -> 19pt distortion)", "0x14 (4B -> [0x1a03a18])", "0x18 (8B, also zeroed by 0xa994f8)"],
+        "0xa92176_cmd06": ["0x48 (8B -> ring+0x5e..65, req support[0x5a])", "0x49 (8B -> ring+0x66..6d, req P[0x15d] bit 4)", "0x4a (24B, req P[0x15d] bit 5)"]
+      },
+      "z_flag_mechanism": {
+        "0xa92002": "0xa9200a cmp r0, #0 写入 CPSR Z-Flag（Z=1 当 r0==0 索尼），0xa9200c bne.w 0xa92114 读 Z-Flag",
+        "0xa92176": "0xa9217a cbnz r0, 0xa921e4 直接测试 r0 != 0，不读写 CPSR Z-Flag"
+      },
+      "is_necessary_compatibility_protection": "NO (double-locked redundantly with 0xa99352 & z_mask)",
+      "evidence": ["STATIC_CONFIRMED", "EMULATION_CONFIRMED"],
+      "hardware_status": "NOT_VERIFIED",
+      "mapped_patches": ["P1a_cmd0a_telemetry_gates"]
+    },
+    {
+      "id": "AFC-R06",
+      "layer": "L4_VSync_Telemetry_Sanitizers",
+      "title": "每 VSync 周期 cmd 0x05/0x06 遥测载荷清洗（0xa9940e & 0xa9951c）",
+      "module": "cpapp-b.bin",
+      "va": "0xa9940e (0x4056ec) & 0xa9951c (0x4057a0)",
+      "file_offset": "0x99140e (0x2fd6ec) & 0x99151c (0x2fd7a0)",
+      "sanitized_fields": {
+        "cmd05_0xa9940e": ["0x03[2]&=0xc1", "0x04[2]&=0xe0", "0x05[0x0e..17,0x1a..1b]=0", "0x07[2..4]&=0x7b8003", "0x08[0]&=0x33", "0x09[0..1]=0", "0x18[0..7]=0"],
+        "cmd06_0xa9951c": ["0x40[0..1]&=0x067f", "0x41[2..3]=0 ([0x19f2ecc+0x04])", "0x41[4]&=0x10 (抹除 0xa5f958 bits[6:5]!)", "0x42[3..6]=0", "0x43[0]=0 & [3]&=0x73", "0x44[0..5]=0"]
+      },
+      "afc_impact": "每帧抹除 cmd 0x06 field 0x41 的次级位置（[0x19f2ecc+0x04]）与 0xa5f958 读取的 bits[6:5] 状态序号位，同时保留主对焦位置 [0x19f2ecc+0x00]、近远限位 [0x2c/0x30]、灵敏度 [0x1c] 与马达状态 bits[6:4]。",
+      "is_necessary_compatibility_protection": "PARTIAL — 保留了基础 AF-C 闭环必需的主位置/灵敏度/状态位，但一刀切抹除了次级位置与 2-bit 序号反馈。",
+      "evidence": ["STATIC_CONFIRMED", "EMULATION_CONFIRMED"],
+      "hardware_status": "NOT_VERIFIED",
+      "mapped_patches": ["P3_cmd06_afc_feedback"]
+    },
+    {
+      "id": "AFC-R07",
+      "layer": "L4_EC_Packet_Gates",
+      "title": "cmd 0x35 & cmd 0x28 EC 状态包两处目标调用点清洗（0xa86cea & 0xa86e62）",
+      "module": "cpapp-b.bin",
+      "va": "0xa86cea (branch 0xa86cf0 -> 0xa993f4) & 0xa86e62 (branch 0xa86e68 -> 0xa993ca)",
+      "file_offset": "0x97ecea (0x97ecf0) & 0x97ee62 (0x97ee68)",
+      "raw_logic": "0xa86cee/0xa86e66 cmp r0, #1 写 CPSR Z-Flag（Z=1 当 Z-Flag==1 第三方），跳过 bne 并执行 0xa993f4 / 0xa993ca：强置 buf[0x09]=(buf[0x09]&0x06)|0x01，清零 cmd 0x35 buf[0x24..0x27] (4B) 及 cmd 0x28 buf[0x18..0x20] (9B -> 0x1ac09f6[0x0e..0x16] 被 0xa84d8e/db0 读取) 与 buf[0x23] (1B)。",
+      "afc_impact": "主要影响 EC/光圈曝光状态包而非主对焦马达驱动链路；单锁机制，解除后立即保留原字段。",
+      "is_necessary_compatibility_protection": "PARTIAL — 防止不支持扩展 EC 字段的第三方镜头填充未定义字节。",
+      "evidence": ["STATIC_CONFIRMED", "EMULATION_CONFIRMED"],
+      "hardware_status": "NOT_VERIFIED",
+      "mapped_patches": ["P1b_ec_packet_gates"]
+    },
+    {
+      "id": "AFC-R08",
+      "layer": "L5_DividedInfo_And_Model_Lists",
+      "title": "DividedInfo 标定表封禁（0x407a14）与索尼 6 镜 PosCycle 速率白名单（0xa5f664）",
+      "module": "cpapp-b.bin",
+      "va": "0x407a14 (mask 0x407a60) & 0xa5f664 / 0xa5f6a2",
+      "file_offset": "0x2ffa14 (0x2ffa60) & 0x957664 / 0x9576a2",
+      "raw_logic": "0x407a14 对 Z=1 仅放行 type 0x00，封禁 Camcurve(0x09/0x10)、Eclipse v2(0x0a)、IrisDrivability(0x0b/0x0e)、Breathing(0x0d)、SteadyShot(0x08/0x0f)。0xa5f664 仅对 6 支索尼原厂镜（0x8130..0x8133, 0x8034, 0x803e）将 PosCycle interval 设为 1，其余全部镜头（含索尼 GM 0x813c 与第三方）均为 2。",
+      "afc_impact": "缺乏 Camcurve(0x09/0x10) 可能影响变焦中焦点追踪补偿；0xa5f664 并非第三方专属惩罚（大部分索尼 GM 亦为 interval=2）。",
+      "is_necessary_compatibility_protection": "PARTIAL — DividedInfo 二进制格式为原厂私有结构，第三方镜头若未按索尼私有格式存放 Camcurve/Breathing 标定表，强行读取存在解析越界风险。",
+      "evidence": ["STATIC_CONFIRMED", "EMULATION_CONFIRMED"],
+      "hardware_status": "NOT_VERIFIED",
+      "mapped_patches": []
+    },
+    {
+      "id": "AFC-R09",
+      "layer": "L5_Negative_Evidence_No_Dedicated_3P_PID_Degrade",
+      "title": "[反证确认] 未发现针对第三方镜头的独立 AF-C PID 增益表或运动预测降级算法",
+      "module": "cpapp-b.bin & appFw.so",
+      "va": "predictFcPos 0x3e7b80; setMoveFcCmd 0x3e48ee/0x3e4ab4; 0xef2a04 (52 entries); 0x1203be8 (0 entries)",
+      "file_offset": "0x2dfb80; 0x2dc8ee/0x2dcab4; 0xdeaa04; 0x10fbbe8",
+      "raw_logic": "全量普查 AF/Focus 代码段中所有 P[0x2b..0x2c] (LensModelID) 读取点（共 16 处）及查找表 0xef2a04 (52 项全为 0x80xx/0x81xx 索尼镜头，0 项 >=0xC000)、0x1203be8 (空表 0xffff)，未发现任何按 0xC000+ 第三方 ID 降低预测阶数或控制器增益的分支。",
+      "afc_impact": "证明第三方镜头在 A7C II 上的 AF-C 性能差距主要来自通信层/能力层降级（AFC-R02 同步队列与无 PosCycle、AFC-R03 0x7FFF 限幅与无驱动频率、AFC-R04/R06 机械/反馈清洗），而非在 predictFcPos 内部写死了第三方降级算法。",
+      "is_necessary_compatibility_protection": "N/A",
+      "evidence": ["STATIC_CONFIRMED"],
+      "hardware_status": "NOT_VERIFIED",
+      "mapped_patches": []
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Offline Research Patch: P4_local_z_proxy_cmd_filter (P4)
+# Target: cpapp-b.bin (ILCE-7CM2 2.01 ALLLANG)
+# Original SHA256: f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428
+# Expected Patched Copy SHA256: 3bb1ecfaa8aad2ab44d6929cc4d55892b8a7581514a3f70305424b522b8c2859
+# WARNING: Research & local emulation ONLY. Never overwrite original firmware or flash camera.
+
+VA=0x00404e26 OFFSET=0x002fce26 ORIG=94f200f1 NEW=002000bf # bl 0xa9902a         @ 在 0x404de0 内查询 Z-Flag -> movs r0, #0; nop    @ 仅在 0x404de0 内局部代理为 Z=0

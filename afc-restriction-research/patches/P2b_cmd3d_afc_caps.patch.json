@@ -1,0 +1,89 @@
+{
+  "patch_id": "P2b_cmd3d_afc_caps",
+  "priority": "P2",
+  "title": "[推荐配套补丁] 仅在 0xa99352 保留 AF-C 专用 cmd 0x3d 能力位（P[0x160]/P[0x162]/P[0x176..177]）",
+  "recommended": true,
+  "firmware_version": "ILCE-7CM2 2.01 ALLLANG",
+  "target_binary": "cpapp-b.bin",
+  "orig_sha256": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428",
+  "bodydata_sha256": "eb4943e6099754d64deaef5047942e9bfe258f232d0b7bc39fa23b3cd10e1e31",
+  "hunks": [
+    {
+      "va": 11113322,
+      "file_offset": 10031978,
+      "orig_hex": "9970",
+      "patched_hex": "00bf",
+      "orig_asm": "strb r1, [r3, #2]   @ 清零 P[0x160] (16-bit 0xFFFF 对焦范围标志 bit 7)",
+      "patched_asm": "nop",
+      "thumb2_boundary": "单条 16-bit Thumb STRB (2B) -> 16-bit Thumb NOP (2B)",
+      "reg_flag_impact": "r1=0、r3=P+0x15e 及 CPSR 零变化；仅跳过对 P[0x160] 的清零",
+      "kind": "code"
+    },
+    {
+      "va": 11113326,
+      "file_offset": 10031982,
+      "orig_hex": "1971",
+      "patched_hex": "00bf",
+      "orig_asm": "strb r1, [r3, #4]   @ 清零 P[0x162] (cmd 0x43 扩展参数 bit 0 & PosCycle bit 1)",
+      "patched_asm": "nop",
+      "thumb2_boundary": "单条 16-bit Thumb STRB (2B) -> 16-bit Thumb NOP (2B)",
+      "reg_flag_impact": "r1/r3/CPSR 零变化；仅跳过对 P[0x162] 的清零",
+      "kind": "code"
+    },
+    {
+      "va": 11113354,
+      "file_offset": 10032010,
+      "orig_hex": "1621",
+      "patched_hex": "1321",
+      "orig_asm": "movs r1, #0x16      @ bzero(P+0x163, 22) 清零 P[0x163..0x178]",
+      "patched_asm": "movs r1, #0x13      @ bzero(P+0x163, 19) 仅清零 P[0x163..0x175]，保留 P[0x176..0x178]",
+      "thumb2_boundary": "单条 16-bit Thumb MOVS 立即数 (2B) -> 同长 16-bit MOVS (2B)",
+      "reg_flag_impact": "r1 由 0x16 变为 0x13（同为非零正数，N=0, Z=0 完全一致），随后 0xa9938c 调用 bzero(0x61ed00)",
+      "kind": "code"
+    }
+  ],
+  "control_flow_change": "在 cmd 0x3d 清洗器 0xa99352 内不改变任何分支流，仅保留镜头原生上报的 P[0x160] (16-bit 对焦范围)、P[0x162] (cmd 0x43 扩展字与 PosCycle 模式) 及 P[0x176..0x177] (cmd 0x5f 最大驱动频率)，其余全部非 AF-C 扩展位继续清零。",
+  "restriction_lifted": "解除 0xa4adee/0xa4ae1a 的 0x7FFF 半量程对焦目标限幅（恢复完整 0xFFFF 量程）、启用 0x3e9cd4 的 cmd 0x43 扩展 16-bit 参数、并与 P2a 配合使 0x404a6c 能够发送 cmd 0x5f 真实最大驱动频率。",
+  "impact_scope": "仅在 Z=1 路径执行 0xa99352 时生效；不开放 19 点畸变（P[0x15b/15d]）、变焦方向（P[0x15c]）、高速光圈（P[0x15c/15f]）或防抖偏移周期（P[0x161]）。",
+  "sony_lens_impact": "绝对零影响（Z=0 路径在 0x40afbe 跳过 0xa99352）。",
+  "legacy_3p_safety": "极高（Group F 不支持 16-bit/驱动频率的镜头其原始 cmd 0x3d 这些字节本身即为 0，保留后仍安全限幅于 0x7FFF 且不发 cmd 0x5f）。",
+  "rollback_method": "将 raw 0x99136a 恢复为 99 70、0x99136e 恢复为 19 71、0x99138a 恢复为 16 21，校验 SHA256。",
+  "verified_scope": [
+    "STATIC_CONFIRMED: objdump 核验 3 处 16-bit Thumb 指令边界与 bzero 长度边界",
+    "EMULATION_CONFIRMED: Thumb-2 仿真证实目标 0xb800 不再被截断至 0x7fff、cmd 0x43 ext_flag=True、与 P2a 组合可发 cmd 0x5f=480，且 Sony 与 Group F 行为安全"
+  ],
+  "unverified_scope": [
+    "HARDWARE_CONFIRMED: 需真机抓包确认目标第三方镜头 cmd 0x3d 的 P[0x160]/P[0x162]/P[0x176..177] 真实载荷语义与索尼机身一致"
+  ],
+  "patched_in_memory_sha256": "90912ad77a47694c9c2f7c854d084cce475c282fa9249740cc43b28e5fc5d9d3",
+  "objdump_verification": [
+    {
+      "va": "0xa9936a",
+      "file_offset": "0x99136a",
+      "len": 2,
+      "orig_hex": "9970",
+      "patched_hex": "00bf",
+      "orig_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmp2j496gky.elf:\tfile format elf32-littlearm | a9936a: 7099         \tstrb\tr1, [r3, #0x2]",
+      "patched_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmpq__o5hec.elf:\tfile format elf32-littlearm | a9936a: bf00         \tnop"
+    },
+    {
+      "va": "0xa9936e",
+      "file_offset": "0x99136e",
+      "len": 2,
+      "orig_hex": "1971",
+      "patched_hex": "00bf",
+      "orig_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmpep0zw7te.elf:\tfile format elf32-littlearm | a9936e: 7119         \tstrb\tr1, [r3, #0x4]",
+      "patched_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmpaq2ho79t.elf:\tfile format elf32-littlearm | a9936e: bf00         \tnop"
+    },
+    {
+      "va": "0xa9938a",
+      "file_offset": "0x99138a",
+      "len": 2,
+      "orig_hex": "1621",
+      "patched_hex": "1321",
+      "orig_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmpn9oxkvij.elf:\tfile format elf32-littlearm | a9938a: 2116         \tmovs\tr1, #0x16",
+      "patched_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmpp2suzaxz.elf:\tfile format elf32-littlearm | a9938a: 2113         \tmovs\tr1, #0x13"
+    }
+  ],
+  "safety_notice": "OFFLINE RESEARCH PATCH ONLY. Do NOT flash to camera hardware. Original cpapp-b.bin must remain unmodified."
+}

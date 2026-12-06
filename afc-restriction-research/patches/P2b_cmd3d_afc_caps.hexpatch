@@ -1,0 +1,9 @@
+# Offline Research Patch: P2b_cmd3d_afc_caps (P2)
+# Target: cpapp-b.bin (ILCE-7CM2 2.01 ALLLANG)
+# Original SHA256: f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428
+# Expected Patched Copy SHA256: 90912ad77a47694c9c2f7c854d084cce475c282fa9249740cc43b28e5fc5d9d3
+# WARNING: Research & local emulation ONLY. Never overwrite original firmware or flash camera.
+
+VA=0x00a9936a OFFSET=0x0099136a ORIG=9970 NEW=00bf # strb r1, [r3, #2]   @ 清零 P[0x160] (16-bit 0xFFFF 对焦范围标志 bit 7) -> nop
+VA=0x00a9936e OFFSET=0x0099136e ORIG=1971 NEW=00bf # strb r1, [r3, #4]   @ 清零 P[0x162] (cmd 0x43 扩展参数 bit 0 & PosCycle bit 1) -> nop
+VA=0x00a9938a OFFSET=0x0099138a ORIG=1621 NEW=1321 # movs r1, #0x16      @ bzero(P+0x163, 22) 清零 P[0x163..0x178] -> movs r1, #0x13      @ bzero(P+0x163, 19) 仅清零 P[0x163..0x175]，保留 P[0x176..0x178]

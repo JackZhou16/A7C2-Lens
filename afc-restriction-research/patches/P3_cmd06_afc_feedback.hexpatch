@@ -1,0 +1,9 @@
+# Offline Research Patch: P3_cmd06_afc_feedback (P3)
+# Target: cpapp-b.bin (ILCE-7CM2 2.01 ALLLANG)
+# Original SHA256: f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428
+# Expected Patched Copy SHA256: e7f0a395cfe78cb396f0ca2c92e381b2696b3ff99098f03ef732706ee82cc298
+# WARNING: Research & local emulation ONLY. Never overwrite original firmware or flash camera.
+
+VA=0x00a9956e OFFSET=0x0099156e ORIG=c170 NEW=00bf # strb r1, [r0, #3]   @ 清零 cmd 0x06 field 0x41[3] ([0x19f2ecc+0x04] 高字节) -> nop
+VA=0x00a99570 OFFSET=0x00991570 ORIG=8170 NEW=00bf # strb r1, [r0, #2]   @ 清零 cmd 0x06 field 0x41[2] ([0x19f2ecc+0x04] 低字节) -> nop
+VA=0x00a99574 OFFSET=0x00991574 ORIG=01f01001 NEW=01f07001 # and r1, r1, #0x10   @ 抹除 field 0x41[4] bits[6:5] (0xa5f958 读取) -> and r1, r1, #0x70   @ 保留 bits[6:4]，继续屏蔽未知 bits 7,3:0

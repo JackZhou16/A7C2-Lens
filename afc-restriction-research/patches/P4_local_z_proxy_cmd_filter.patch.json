@@ -1,0 +1,49 @@
+{
+  "patch_id": "P4_local_z_proxy_cmd_filter",
+  "priority": "P4",
+  "title": "局部镜头身份代理（仅在 0x404e26 将 0xa9902a 返回值代理为 0，保留全局 Z-Flag 与真实 LensModelID）",
+  "recommended": false,
+  "firmware_version": "ILCE-7CM2 2.01 ALLLANG",
+  "target_binary": "cpapp-b.bin",
+  "orig_sha256": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428",
+  "bodydata_sha256": "eb4943e6099754d64deaef5047942e9bfe258f232d0b7bc39fa23b3cd10e1e31",
+  "hunks": [
+    {
+      "va": 4214310,
+      "file_offset": 3132966,
+      "orig_hex": "94f200f1",
+      "patched_hex": "002000bf",
+      "orig_asm": "bl 0xa9902a         @ 在 0x404de0 内查询 Z-Flag",
+      "patched_asm": "movs r0, #0; nop    @ 仅在 0x404de0 内局部代理为 Z=0",
+      "thumb2_boundary": "单条 32-bit Thumb-2 BL (4B) -> 16-bit MOVS + 16-bit NOP (2B+2B=4B)，边界严格对齐",
+      "reg_flag_impact": "r0=0，设置 N=0,Z=1（但紧接 0x404e34 ands r2,r4 立即覆写 N/Z，无任何标志位消费者受影响），r1..r6/sp/lr 完好；不调用 0xa9902a 不修改 lr",
+      "kind": "code"
+    }
+  ],
+  "control_flow_change": "仅在 LIF 命令过滤器 0x404de0 内绕过 z_mask 分支改用 normal_mask (0xf8f997)，而全局 [0x1b1ad1d] 仍为 1、真实 LensModelID 仍保留且其余 11 处 0xa9902a 调用点不受影响。",
+  "restriction_lifted": "放行第三方镜头自身在 cmd 0x01 中声明的全部 98 条 LIF 命令（含 AF-C 0x41..0x4a/0x5f 及非 AF-C 的 0x4e/0x50/0x51..0x53/0x5a/0x5b/0x5c 等）。",
+  "impact_scope": "影响面大于 P2a（额外开放非 AF-C 扩展命令如 0x50/0x5a/0x5b/0x5c），因此优先级低于纯数据最小补丁 P2a；明显优于全局改写 0xa9902a 或全局伪造 LensModelID。",
+  "sony_lens_impact": "无功能变化（Z=0 路径原即返回 r0=0 并走 normal_mask）。",
+  "legacy_3p_safety": "高（0x404e3e cbz r2 仍强制检查镜头自身 cmd 0x01 声明位，Group F 旧镜仍自动回退；但对声明了 0x50/0x5a/0x5b 等非 AF-C 命令但实现不完整的镜头风险高于 P2a）。",
+  "rollback_method": "将 raw 0x2fce26..0x2fce29 恢复为 94 f2 00 f1，校验 cpapp-b.bin SHA256。",
+  "verified_scope": [
+    "STATIC_CONFIRMED: objdump 核验 BL->MOVS+NOP 指令边界与寄存器活跃性",
+    "EMULATION_CONFIRMED: Thumb-2 仿真证实 0x404de0 放行全部镜头声明命令且全局 Z-Flag 保持 1"
+  ],
+  "unverified_scope": [
+    "HARDWARE_CONFIRMED: 未在真机验证放行 0x50/0x5a/0x5b/0x5c 等非 AF-C 扩展命令的兼容性"
+  ],
+  "patched_in_memory_sha256": "3bb1ecfaa8aad2ab44d6929cc4d55892b8a7581514a3f70305424b522b8c2859",
+  "objdump_verification": [
+    {
+      "va": "0x404e26",
+      "file_offset": "0x2fce26",
+      "len": 4,
+      "orig_hex": "94f200f1",
+      "patched_hex": "002000bf",
+      "orig_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmpj7jj5nb7.elf:\tfile format elf32-littlearm | 404e26: f294 f100    \tbl\t0xa9902a <.text+0x694204> @ imm = #0x694200",
+      "patched_disasm": "/var/folders/7m/q8vrgx_17b51_ph_bbq_twc80000gn/T/tmpaf3__e0g.elf:\tfile format elf32-littlearm | 404e26: 2000         \tmovs\tr0, #0x0 | 404e28: bf00         \tnop"
+    }
+  ],
+  "safety_notice": "OFFLINE RESEARCH PATCH ONLY. Do NOT flash to camera hardware. Original cpapp-b.bin must remain unmodified."
+}

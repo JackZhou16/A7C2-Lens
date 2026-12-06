@@ -1,0 +1,8 @@
+# Offline Research Patch: P1b_ec_packet_gates (P1)
+# Target: cpapp-b.bin (ILCE-7CM2 2.01 ALLLANG)
+# Original SHA256: f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428
+# Expected Patched Copy SHA256: 7cb8ab7ab670820b866a3775089d0a2b98c1676d76b185da1324c75f554ecff4
+# WARNING: Research & local emulation ONLY. Never overwrite original firmware or flash camera.
+
+VA=0x00a86cf0 OFFSET=0x0097ecf0 ORIG=02d1 NEW=02e0 # bne 0xa86cf8 -> b 0xa86cf8
+VA=0x00a86e68 OFFSET=0x0097ee68 ORIG=02d1 NEW=02e0 # bne 0xa86e70 -> b 0xa86e70
