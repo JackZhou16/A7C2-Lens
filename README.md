@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Firmware: ILCE-7CM2 2.01](https://img.shields.io/badge/Firmware-ILCE--7CM2%202.01%20ALLLANG-orange.svg)](#固件分析基线)
-[![Offline Tests: 108 Passed](https://img.shields.io/badge/Tests-108%2F108%20Passed%20(with%20local%20FW)-brightgreen.svg)](#复现验证与自动化测试)
+[![Offline Tests: 123 Passed](https://img.shields.io/badge/Tests-123%2F123%20Passed%20(with%20local%20FW)-brightgreen.svg)](#复现验证与自动化测试)
 
 基于 Sony **ILCE-7CM2 (A7C II)** 官方固件 `2.01 ALLLANG`，对第三方 E 卡口镜头（Sigma、Tamron 等）在软件准入、通信协议、能力位清洗、光学校正与 **AF-C 连续自动对焦控制链** 上的限制机制进行系统性机器指令级逆向、反事实仿真与最小离线补丁研究。
 
@@ -42,6 +42,14 @@
 
 详细规格、双锁实验（`P1a`）、EC 状态包（`P1b`）、反馈保留（`P3`）与局部代理（`P4`）见 [`PATCH_CANDIDATES.md`](afc-restriction-research/PATCH_CANDIDATES.md) 及 [`SIGMA_RISK_REVIEW_2026-12-03.md`](afc-restriction-research/SIGMA_RISK_REVIEW_2026-12-03.md)。
 
+### 4. 静态照片第三方限制与 Photoshop `.lcp` 机内集成研究（Phase 7）
+针对静态照片相关子系统与 Adobe `.lcp` / Lensfun 光学矫正文件机内集成可行性的逆向与仿真结论（详情见 [`photo-lens-optimization-research/REPORT.md`](photo-lens-optimization-research/REPORT.md)）：
+
+- **数学编解码 100% 破译并可高保真转换**（`EMULATION_CONFIRMED`）：完整破译 Sony 6 字节（`0xa864f2 -> 0xa8e8e0`）、9 字节全画幅 LIF（`0xa86526 -> 0xa8ed3e`）、8 字节 `OldAmtCL.bin`（`0xa8656c -> 0xa8ed3e`）三次拉格朗日细分编解码器及 `0xa8fbc0` Q0.8 三线性插值器。`.lcp` 转换并在原版 `cpapp-b.bin` Thumb-2 仿真中 64/64 组 0 LSB 一致（畸变 RMSE `0.0015% ~ 0.0173%`、暗角 `0.0002 ~ 0.0016 EV`、色差 `<= 0.00006%`）。
+- **直接写入原厂固件受 5 重壁垒阻断**：`lensfile.bin` 仅含 57 支镜头 PDAF ZPD 出瞳 `"LF"/"ED"` 数据（不含像差表）；`OldAmtCL.bin` 被 `0xa84c90` 硬门控在 LA-EA A 卡口转接环路径（`[0x19f996c] == 5`），原生 E 卡口永不触发；`SetManualLensCorrection`（`PID 0x4098`）在 `appFw.so` 侧已无 UI/调用入口。
+- **原生 E 卡口 9 字节全画幅 LIF 完全开放**：`0xa981f4` 仅查 `P[0x52] & 0x60 == 0x60`（**不受 `Z=1` 影响**），现代 Sigma/Tamron 已原生支持 16 点全画幅暗角/色差/畸变；无内置 ROM 的老/手动镜头可通过**支持 `.lcp` 导入的智能电子卡口转接环（LIF 中间层）**无损实现机内实时矫正。
+- **静态照片真实受限盘点**：重点分化在 AF-C 追焦（`PHOTO-AF-01`）、AF-C 高速光圈 `0x1639`（`0xa91d3c`）、19 点畸变 `0x7983`（`0xa9835e`）与静态协同防抖 `0x2779`（`0xa98c76`）；对焦包围（`0x39d3a0`）、防畸变电子快门及 A7C II 10 fps 静态连拍均无第三方门控。
+
 ---
 
 ## 仓库目录结构
@@ -79,6 +87,18 @@ A7C2-Lens/
     │   └── *.patch.json / *.hexpatch          # P1a / P1b / P2a / P2b / P3 / P4 离线补丁定义
     └── tests/
         └── test_afc_restrictions.py           # 62 项 AF-C 门控、补丁与异常回退回归测试
+└── photo-lens-optimization-research/          # Phase 7：静态照片限制全量盘点与 Adobe .lcp 机内集成研究
+    ├── REPORT.md                              # Phase 7 主报告（.lcp 机内集成可行性与静态照片限制评估）
+    ├── OPTICAL_CORRECTION_FORMAT.md           # lensfile.bin / OldAmtCL.bin / 6B/8B/9B 编解码与 ARW 标签规范
+    ├── STILL_PHOTO_RESTRICTION_MATRIX.json    # 静态照片第三方限制与优化路径结构化矩阵
+    ├── converter/                             # Adobe .lcp / Lensfun -> Sony 格式转换与 Thumb-2 验证
+    │   ├── lcp_parser.py                      # Adobe .lcp (XMP/RDF XML) 与 Lensfun PTLens 解析器
+    │   ├── sony_optical_codec.py              # Sony 6B/8B/9B 编解码器、三线性插值器与离线 OldAmtCL 构建器
+    │   └── emu_verify.py                      # 原版 cpapp-b.bin Thumb-2 逐比特与端到端仿真验证
+    ├── samples/
+    │   └── sample_sigma_24_70_f28_dg_dn.lcp   # 测试用 Adobe .lcp 配置文件
+    └── tests/
+        └── test_photo_lcp_optimization.py     # 15 项光学编解码、门控与 .lcp 端到端回归测试
 ```
 
 ---
@@ -93,7 +113,7 @@ A7C2-Lens/
 | `libObj.so` | AP 对象与属性系统 | `c0897d72a40bf0a161fa7f89e9a34eef4d19e0506c7817a5c11a6f53897cdbbc` |
 | `libInfraLensCommunicator.so` | AP 镜头通信基础库 | `e61bf145f050dd037802871395c38d1c0471518130d5bcd2f621268da8c8f6ab` |
 | `OldAmtCL.bin` | A-mount 兼容镜头目录 | `40d17dbba34f0a31d281db4b487ece12b9d518838faa26afca5f7fdb83d3062e` |
-| `lensfile.bin` | 内置镜头校正数据表 (57 VX) | `49a08398bd47b917bc54497f247ef19fcb77df593610aea15e4ae0c466e24824` |
+| `lensfile.bin` | PDAF ZPD 出瞳渐晕标定表 (57 VX `"LF"/"ED"`) | `49a08398bd47b917bc54497f247ef19fcb77df593610aea15e4ae0c466e24824` |
 
 ---
 
@@ -109,14 +129,15 @@ pip install -r requirements.txt
 python3 -m pytest -v
 ```
 
-### 2. 完整 108 项固件与仿真验证（需提供本地解包固件目录）
+### 2. 完整 123 项固件与仿真验证（需提供本地解包固件目录）
 参照上游 [`chocotan/a7c2-qemu`](https://github.com/chocotan/a7c2-qemu) 解包目录配置环境变量后运行：
 ```bash
 export A7C2_SONY_DIR=/path/to/dir_containing_BODYDATA_and_a7c2-qemu
 export A7C2_QEMU_DIR=/path/to/a7c2-qemu
 python3 -m pytest -v \
   third-party-lens-research/tests/test_lens_restrictions.py \
-  afc-restriction-research/tests/test_afc_restrictions.py
+  afc-restriction-research/tests/test_afc_restrictions.py \
+  photo-lens-optimization-research/tests/test_photo_lcp_optimization.py
 ```
 
 ### 3. 重新运行 18 组反事实实验

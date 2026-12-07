@@ -1,0 +1,312 @@
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Adobe XMP Core 5.6-c140">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/"
+    xmlns:stCamera="http://ns.adobe.com/photoshop/1.0/camera-profile">
+   <photoshop:CameraProfiles>
+    <rdf:Seq>
+     <rdf:li rdf:parseType="Resource">
+      <stCamera:Author>Research Synthetic Profile (Adobe LCP Schema)</stCamera:Author>
+      <stCamera:Make>SONY</stCamera:Make>
+      <stCamera:Model>ILCE-7CM2</stCamera:Model>
+      <stCamera:LensPrettyName>SIGMA 24-70mm F2.8 DG DN | Art (Synthetic Test Profile)</stCamera:LensPrettyName>
+      <stCamera:SensorFormatFactor>1.0</stCamera:SensorFormatFactor>
+      <stCamera:FocalLength>24.0</stCamera:FocalLength>
+      <stCamera:ApertureValue>2.970854</stCamera:ApertureValue>
+      <stCamera:FocusDistance>10.0</stCamera:FocusDistance>
+      <stCamera:PerspectiveModel rdf:parseType="Resource">
+       <stCamera:Version>2</stCamera:Version>
+       <stCamera:ScaleFactor>1.0</stCamera:ScaleFactor>
+       <stCamera:FocalLengthX>0.666667</stCamera:FocalLengthX>
+       <stCamera:FocalLengthY>1.000000</stCamera:FocalLengthY>
+       <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+       <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+       <stCamera:RadialDistortParam1>-0.088500</stCamera:RadialDistortParam1>
+       <stCamera:RadialDistortParam2>0.031200</stCamera:RadialDistortParam2>
+       <stCamera:RadialDistortParam3>-0.004100</stCamera:RadialDistortParam3>
+       <stCamera:VignetteModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>0.666667</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>1.000000</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:VignetteModelParam1>-0.720000</stCamera:VignetteModelParam1>
+        <stCamera:VignetteModelParam2>0.185000</stCamera:VignetteModelParam2>
+        <stCamera:VignetteModelParam3>-0.045000</stCamera:VignetteModelParam3>
+       </stCamera:VignetteModel>
+       <stCamera:ChromaticRedGreenModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>0.666667</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>1.000000</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:ScaleFactor>1.000320</stCamera:ScaleFactor>
+        <stCamera:RadialDistortParam1>-0.088120</stCamera:RadialDistortParam1>
+        <stCamera:RadialDistortParam2>0.031050</stCamera:RadialDistortParam2>
+        <stCamera:RadialDistortParam3>-0.004100</stCamera:RadialDistortParam3>
+       </stCamera:ChromaticRedGreenModel>
+       <stCamera:ChromaticBlueGreenModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>0.666667</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>1.000000</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:ScaleFactor>0.999710</stCamera:ScaleFactor>
+        <stCamera:RadialDistortParam1>-0.088890</stCamera:RadialDistortParam1>
+        <stCamera:RadialDistortParam2>0.031380</stCamera:RadialDistortParam2>
+        <stCamera:RadialDistortParam3>-0.004100</stCamera:RadialDistortParam3>
+       </stCamera:ChromaticBlueGreenModel>
+      </stCamera:PerspectiveModel>
+     </rdf:li>
+     <rdf:li rdf:parseType="Resource">
+      <stCamera:Author>Research Synthetic Profile (Adobe LCP Schema)</stCamera:Author>
+      <stCamera:Make>SONY</stCamera:Make>
+      <stCamera:Model>ILCE-7CM2</stCamera:Model>
+      <stCamera:LensPrettyName>SIGMA 24-70mm F2.8 DG DN | Art (Synthetic Test Profile)</stCamera:LensPrettyName>
+      <stCamera:SensorFormatFactor>1.0</stCamera:SensorFormatFactor>
+      <stCamera:FocalLength>24.0</stCamera:FocalLength>
+      <stCamera:ApertureValue>6.0</stCamera:ApertureValue>
+      <stCamera:FocusDistance>10.0</stCamera:FocusDistance>
+      <stCamera:PerspectiveModel rdf:parseType="Resource">
+       <stCamera:Version>2</stCamera:Version>
+       <stCamera:ScaleFactor>1.0</stCamera:ScaleFactor>
+       <stCamera:FocalLengthX>0.666667</stCamera:FocalLengthX>
+       <stCamera:FocalLengthY>1.000000</stCamera:FocalLengthY>
+       <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+       <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+       <stCamera:RadialDistortParam1>-0.087900</stCamera:RadialDistortParam1>
+       <stCamera:RadialDistortParam2>0.030900</stCamera:RadialDistortParam2>
+       <stCamera:RadialDistortParam3>-0.004000</stCamera:RadialDistortParam3>
+       <stCamera:VignetteModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>0.666667</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>1.000000</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:VignetteModelParam1>-0.340000</stCamera:VignetteModelParam1>
+        <stCamera:VignetteModelParam2>0.070000</stCamera:VignetteModelParam2>
+        <stCamera:VignetteModelParam3>-0.012000</stCamera:VignetteModelParam3>
+       </stCamera:VignetteModel>
+       <stCamera:ChromaticRedGreenModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>0.666667</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>1.000000</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:ScaleFactor>1.000280</stCamera:ScaleFactor>
+        <stCamera:RadialDistortParam1>-0.087580</stCamera:RadialDistortParam1>
+        <stCamera:RadialDistortParam2>0.030780</stCamera:RadialDistortParam2>
+        <stCamera:RadialDistortParam3>-0.004000</stCamera:RadialDistortParam3>
+       </stCamera:ChromaticRedGreenModel>
+       <stCamera:ChromaticBlueGreenModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>0.666667</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>1.000000</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:ScaleFactor>0.999740</stCamera:ScaleFactor>
+        <stCamera:RadialDistortParam1>-0.088260</stCamera:RadialDistortParam1>
+        <stCamera:RadialDistortParam2>0.031050</stCamera:RadialDistortParam2>
+        <stCamera:RadialDistortParam3>-0.004000</stCamera:RadialDistortParam3>
+       </stCamera:ChromaticBlueGreenModel>
+      </stCamera:PerspectiveModel>
+     </rdf:li>
+     <rdf:li rdf:parseType="Resource">
+      <stCamera:Author>Research Synthetic Profile (Adobe LCP Schema)</stCamera:Author>
+      <stCamera:Make>SONY</stCamera:Make>
+      <stCamera:Model>ILCE-7CM2</stCamera:Model>
+      <stCamera:LensPrettyName>SIGMA 24-70mm F2.8 DG DN | Art (Synthetic Test Profile)</stCamera:LensPrettyName>
+      <stCamera:SensorFormatFactor>1.0</stCamera:SensorFormatFactor>
+      <stCamera:FocalLength>50.0</stCamera:FocalLength>
+      <stCamera:ApertureValue>2.970854</stCamera:ApertureValue>
+      <stCamera:FocusDistance>10.0</stCamera:FocusDistance>
+      <stCamera:PerspectiveModel rdf:parseType="Resource">
+       <stCamera:Version>2</stCamera:Version>
+       <stCamera:ScaleFactor>1.0</stCamera:ScaleFactor>
+       <stCamera:FocalLengthX>1.388889</stCamera:FocalLengthX>
+       <stCamera:FocalLengthY>2.083333</stCamera:FocalLengthY>
+       <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+       <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+       <stCamera:RadialDistortParam1>0.068000</stCamera:RadialDistortParam1>
+       <stCamera:RadialDistortParam2>-0.015000</stCamera:RadialDistortParam2>
+       <stCamera:RadialDistortParam3>0.0</stCamera:RadialDistortParam3>
+       <stCamera:VignetteModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>1.388889</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>2.083333</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:VignetteModelParam1>-2.150000</stCamera:VignetteModelParam1>
+        <stCamera:VignetteModelParam2>1.120000</stCamera:VignetteModelParam2>
+        <stCamera:VignetteModelParam3>0.0</stCamera:VignetteModelParam3>
+       </stCamera:VignetteModel>
+       <stCamera:ChromaticRedGreenModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>1.388889</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>2.083333</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:ScaleFactor>1.000180</stCamera:ScaleFactor>
+        <stCamera:RadialDistortParam1>0.068450</stCamera:RadialDistortParam1>
+        <stCamera:RadialDistortParam2>-0.015100</stCamera:RadialDistortParam2>
+        <stCamera:RadialDistortParam3>0.0</stCamera:RadialDistortParam3>
+       </stCamera:ChromaticRedGreenModel>
+       <stCamera:ChromaticBlueGreenModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>1.388889</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>2.083333</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:ScaleFactor>0.999850</stCamera:ScaleFactor>
+        <stCamera:RadialDistortParam1>0.067600</stCamera:RadialDistortParam1>
+        <stCamera:RadialDistortParam2>-0.014900</stCamera:RadialDistortParam2>
+        <stCamera:RadialDistortParam3>0.0</stCamera:RadialDistortParam3>
+       </stCamera:ChromaticBlueGreenModel>
+      </stCamera:PerspectiveModel>
+     </rdf:li>
+     <rdf:li rdf:parseType="Resource">
+      <stCamera:Author>Research Synthetic Profile (Adobe LCP Schema)</stCamera:Author>
+      <stCamera:Make>SONY</stCamera:Make>
+      <stCamera:Model>ILCE-7CM2</stCamera:Model>
+      <stCamera:LensPrettyName>SIGMA 24-70mm F2.8 DG DN | Art (Synthetic Test Profile)</stCamera:LensPrettyName>
+      <stCamera:SensorFormatFactor>1.0</stCamera:SensorFormatFactor>
+      <stCamera:FocalLength>50.0</stCamera:FocalLength>
+      <stCamera:ApertureValue>6.0</stCamera:ApertureValue>
+      <stCamera:FocusDistance>10.0</stCamera:FocusDistance>
+      <stCamera:PerspectiveModel rdf:parseType="Resource">
+       <stCamera:Version>2</stCamera:Version>
+       <stCamera:ScaleFactor>1.0</stCamera:ScaleFactor>
+       <stCamera:FocalLengthX>1.388889</stCamera:FocalLengthX>
+       <stCamera:FocalLengthY>2.083333</stCamera:FocalLengthY>
+       <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+       <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+       <stCamera:RadialDistortParam1>0.067500</stCamera:RadialDistortParam1>
+       <stCamera:RadialDistortParam2>-0.014800</stCamera:RadialDistortParam2>
+       <stCamera:RadialDistortParam3>0.0</stCamera:RadialDistortParam3>
+       <stCamera:VignetteModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>1.388889</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>2.083333</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:VignetteModelParam1>-0.920000</stCamera:VignetteModelParam1>
+        <stCamera:VignetteModelParam2>0.350000</stCamera:VignetteModelParam2>
+        <stCamera:VignetteModelParam3>0.0</stCamera:VignetteModelParam3>
+       </stCamera:VignetteModel>
+       <stCamera:ChromaticRedGreenModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>1.388889</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>2.083333</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:ScaleFactor>1.000160</stCamera:ScaleFactor>
+        <stCamera:RadialDistortParam1>0.067920</stCamera:RadialDistortParam1>
+        <stCamera:RadialDistortParam2>-0.014900</stCamera:RadialDistortParam2>
+        <stCamera:RadialDistortParam3>0.0</stCamera:RadialDistortParam3>
+       </stCamera:ChromaticRedGreenModel>
+       <stCamera:ChromaticBlueGreenModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>1.388889</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>2.083333</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:ScaleFactor>0.999870</stCamera:ScaleFactor>
+        <stCamera:RadialDistortParam1>0.067120</stCamera:RadialDistortParam1>
+        <stCamera:RadialDistortParam2>-0.014700</stCamera:RadialDistortParam2>
+        <stCamera:RadialDistortParam3>0.0</stCamera:RadialDistortParam3>
+       </stCamera:ChromaticBlueGreenModel>
+      </stCamera:PerspectiveModel>
+     </rdf:li>
+     <rdf:li rdf:parseType="Resource">
+      <stCamera:Author>Research Synthetic Profile (Adobe LCP Schema)</stCamera:Author>
+      <stCamera:Make>SONY</stCamera:Make>
+      <stCamera:Model>ILCE-7CM2</stCamera:Model>
+      <stCamera:LensPrettyName>SIGMA 24-70mm F2.8 DG DN | Art (Synthetic Test Profile)</stCamera:LensPrettyName>
+      <stCamera:SensorFormatFactor>1.0</stCamera:SensorFormatFactor>
+      <stCamera:FocalLength>70.0</stCamera:FocalLength>
+      <stCamera:ApertureValue>2.970854</stCamera:ApertureValue>
+      <stCamera:FocusDistance>10.0</stCamera:FocusDistance>
+      <stCamera:PerspectiveModel rdf:parseType="Resource">
+       <stCamera:Version>2</stCamera:Version>
+       <stCamera:ScaleFactor>1.0</stCamera:ScaleFactor>
+       <stCamera:FocalLengthX>1.944444</stCamera:FocalLengthX>
+       <stCamera:FocalLengthY>2.916667</stCamera:FocalLengthY>
+       <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+       <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+       <stCamera:RadialDistortParam1>0.265000</stCamera:RadialDistortParam1>
+       <stCamera:RadialDistortParam2>-0.180000</stCamera:RadialDistortParam2>
+       <stCamera:RadialDistortParam3>0.0</stCamera:RadialDistortParam3>
+       <stCamera:VignetteModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>1.944444</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>2.916667</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:VignetteModelParam1>-4.600000</stCamera:VignetteModelParam1>
+        <stCamera:VignetteModelParam2>4.100000</stCamera:VignetteModelParam2>
+        <stCamera:VignetteModelParam3>0.0</stCamera:VignetteModelParam3>
+       </stCamera:VignetteModel>
+       <stCamera:ChromaticRedGreenModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>1.944444</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>2.916667</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:ScaleFactor>0.999820</stCamera:ScaleFactor>
+        <stCamera:RadialDistortParam1>0.264100</stCamera:RadialDistortParam1>
+        <stCamera:RadialDistortParam2>-0.179500</stCamera:RadialDistortParam2>
+        <stCamera:RadialDistortParam3>0.0</stCamera:RadialDistortParam3>
+       </stCamera:ChromaticRedGreenModel>
+       <stCamera:ChromaticBlueGreenModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>1.944444</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>2.916667</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:ScaleFactor>1.000240</stCamera:ScaleFactor>
+        <stCamera:RadialDistortParam1>0.265950</stCamera:RadialDistortParam1>
+        <stCamera:RadialDistortParam2>-0.180600</stCamera:RadialDistortParam2>
+        <stCamera:RadialDistortParam3>0.0</stCamera:RadialDistortParam3>
+       </stCamera:ChromaticBlueGreenModel>
+      </stCamera:PerspectiveModel>
+     </rdf:li>
+     <rdf:li rdf:parseType="Resource">
+      <stCamera:Author>Research Synthetic Profile (Adobe LCP Schema)</stCamera:Author>
+      <stCamera:Make>SONY</stCamera:Make>
+      <stCamera:Model>ILCE-7CM2</stCamera:Model>
+      <stCamera:LensPrettyName>SIGMA 24-70mm F2.8 DG DN | Art (Synthetic Test Profile)</stCamera:LensPrettyName>
+      <stCamera:SensorFormatFactor>1.0</stCamera:SensorFormatFactor>
+      <stCamera:FocalLength>70.0</stCamera:FocalLength>
+      <stCamera:ApertureValue>6.0</stCamera:ApertureValue>
+      <stCamera:FocusDistance>10.0</stCamera:FocusDistance>
+      <stCamera:PerspectiveModel rdf:parseType="Resource">
+       <stCamera:Version>2</stCamera:Version>
+       <stCamera:ScaleFactor>1.0</stCamera:ScaleFactor>
+       <stCamera:FocalLengthX>1.944444</stCamera:FocalLengthX>
+       <stCamera:FocalLengthY>2.916667</stCamera:FocalLengthY>
+       <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+       <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+       <stCamera:RadialDistortParam1>0.263500</stCamera:RadialDistortParam1>
+       <stCamera:RadialDistortParam2>-0.178000</stCamera:RadialDistortParam2>
+       <stCamera:RadialDistortParam3>0.0</stCamera:RadialDistortParam3>
+       <stCamera:VignetteModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>1.944444</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>2.916667</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:VignetteModelParam1>-1.950000</stCamera:VignetteModelParam1>
+        <stCamera:VignetteModelParam2>1.550000</stCamera:VignetteModelParam2>
+        <stCamera:VignetteModelParam3>0.0</stCamera:VignetteModelParam3>
+       </stCamera:VignetteModel>
+       <stCamera:ChromaticRedGreenModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>1.944444</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>2.916667</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:ScaleFactor>0.999850</stCamera:ScaleFactor>
+        <stCamera:RadialDistortParam1>0.262700</stCamera:RadialDistortParam1>
+        <stCamera:RadialDistortParam2>-0.177600</stCamera:RadialDistortParam2>
+        <stCamera:RadialDistortParam3>0.0</stCamera:RadialDistortParam3>
+       </stCamera:ChromaticRedGreenModel>
+       <stCamera:ChromaticBlueGreenModel rdf:parseType="Resource">
+        <stCamera:FocalLengthX>1.944444</stCamera:FocalLengthX>
+        <stCamera:FocalLengthY>2.916667</stCamera:FocalLengthY>
+        <stCamera:ImageXCenter>0.5</stCamera:ImageXCenter>
+        <stCamera:ImageYCenter>0.5</stCamera:ImageYCenter>
+        <stCamera:ScaleFactor>1.000210</stCamera:ScaleFactor>
+        <stCamera:RadialDistortParam1>0.264350</stCamera:RadialDistortParam1>
+        <stCamera:RadialDistortParam2>-0.178500</stCamera:RadialDistortParam2>
+        <stCamera:RadialDistortParam3>0.0</stCamera:RadialDistortParam3>
+       </stCamera:ChromaticBlueGreenModel>
+      </stCamera:PerspectiveModel>
+     </rdf:li>
+    </rdf:Seq>
+   </photoshop:CameraProfiles>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>

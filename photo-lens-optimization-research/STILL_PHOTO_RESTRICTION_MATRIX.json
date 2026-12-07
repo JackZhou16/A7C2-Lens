@@ -1,0 +1,165 @@
+{
+  "metadata": {
+    "camera_model": "Sony ILCE-7CM2 (A7C II)",
+    "firmware_version": "2.01 ALLLANG",
+    "cp_binary": {
+      "file": "cpapp-b.bin",
+      "sha256": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428"
+    },
+    "ap_binary": {
+      "file": "appFw.so",
+      "sha256": "2ea02f7ecbc5bb917316fe8ef4ce5ffd87eb66efaae78ba2ce11420552df539b"
+    },
+    "lens_data_files": [
+      {
+        "file": "OldAmtCL.bin",
+        "size_bytes": 161766,
+        "sha256": "40d17dbba34f0a31d281db4b487ece12b9d518838faa26afca5f7fdb83d3062e",
+        "purpose": "32 pre-2011 Minolta/Sony A-mount 3D optical correction tables (Shading, CA-R/B, Distortion, ShadingColor); gated strictly to A-mount adapter path ([0x19f996c] == 5).",
+        "evidence": "EMULATION_CONFIRMED"
+      },
+      {
+        "file": "lensfile.bin",
+        "size_bytes": 262592,
+        "sha256": "49a08398bd47b917bc54497f247ef19fcb77df593610aea15e4ae0c466e24824",
+        "purpose": "57 Sony/Zeiss VX lenses PDAF ZPD exit-pupil eclipse calibration records ('LF'/'ED'); contains ZERO image distortion/CA/vignetting correction tables.",
+        "evidence": "STATIC_CONFIRMED"
+      }
+    ],
+    "scope": "Still photography third-party lens restrictions & Adobe .lcp / Lensfun integration feasibility (offline research only; no firmware flashing or security bypass)"
+  },
+  "still_photo_subsystems": [
+    {
+      "id": "PHOTO-OPT-01",
+      "feature": "In-camera Shading / CA / 16-pt Distortion (9-byte Full-Frame LIF curve extension)",
+      "third_party_restricted": false,
+      "category": "UNRESTRICTED_CAPABILITY_BASED",
+      "evidence": "EMULATION_CONFIRMED",
+      "binary": "cpapp-b.bin",
+      "addresses": ["0xa981f4", "0x403280", "0x4044da", "0xa8f642", "0xa86526", "0xa8ed3e"],
+      "gate_logic": "0xa981f4 checks [0x1107178]==1 (E-mount), (0xa909b0()&~1)==4, and (P[0x52]&0x60)==0x60. P[0x52] is NOT masked by 0xa99352 when Z=1.",
+      "impact_on_still_photos": "Modern third-party E-mount lenses (Sigma/Tamron) natively transmit full 16-node Full-Frame Shading, CA-R/B, and 16-pt Distortion curves to ISP and ARW tags 0x7034/0x7035/0x7036/0x7981.",
+      "lcp_integration_note": "Because 0xa981f4 is unrestricted, an active E-mount adapter / LIF interposer can inject Adobe .lcp curves encoded via 9-byte codec (0xa8ed3e) for manual/adapted/non-ROM lenses without firmware modification."
+    },
+    {
+      "id": "PHOTO-OPT-02",
+      "feature": "19-Point High-Precision Distortion Correction (ARW Tag 0x7983)",
+      "third_party_restricted": true,
+      "category": "BRAND_ZFLAG_AND_ALLOWLIST_GATE",
+      "evidence": "EMULATION_CONFIRMED",
+      "binary": "cpapp-b.bin",
+      "addresses": ["0xa9835e", "0xa983b6", "0xab7898", "0x41e9d2", "0x41ea3a", "0xb3b5a2", "0x507a70"],
+      "gate_logic": "0xa9835e requires P[0x15d] bit 7 (cleared by 0xa99352 when Z=1) OR 0xab7898() == 1 (hardcoded 8 Sony FE LensModelIDs: 0x8021, 0x8025, 0x8031, 0x8035, 0x803f, 0x8055, 0x805c, 0x8062). 0xa983b6 reads P[0x161] bits[4:3] (also cleared when Z=1).",
+      "impact_on_still_photos": "Third-party lenses are capped at 16-point distortion (0x7981/0x7036) instead of 19-point (0x7983). Practical visual difference vs 16-pt is small unless a lens has complex wave/mustache distortion AND actually supports LIF cmd 0x05 field 0x13 / cmd 0x06 field 0x44.",
+      "optimization_feasibility": "MEDIUM_CONDITIONAL (requires lens firmware to actually emit 19-pt LIF payloads; otherwise RAW post-processing with Adobe .lcp achieves equivalent or higher precision)."
+    },
+    {
+      "id": "PHOTO-OPT-03",
+      "feature": "On-Body Static Lens Correction Table (OldAmtCL.bin)",
+      "third_party_restricted": true,
+      "category": "MOUNT_TYPE_AND_READONLY_TABLE_LIMIT",
+      "evidence": "EMULATION_CONFIRMED",
+      "binary": "cpapp-b.bin",
+      "addresses": ["0x404730", "0xa84c90", "0xa8fcb0", "0x4031de", "0x4034f4", "0xa8ff6e", "0x4047cc"],
+      "gate_logic": "Both callers of 0xa8ff6e (0xa8fd22 and 0x403506) require 0xa84c90() == 1, which strictly checks [0x19f996c] == 5 (A-mount adapter) and [0x19f9970] > 3. Native E-mount lenses ([0x19f996c] == 4) never query OldAmtCL.bin.",
+      "impact_on_still_photos": "Older, manual, or adapted third-party E-mount lenses without embedded LIF aberration ROM have zero on-body fallback table.",
+      "lcp_integration_note": "Mathematically 100% compatible with Adobe .lcp (bpe=8 Full-Frame RMSE <= 0.012% distortion, <= 0.0016 EV shading, verified in real Thumb-2 emulation), but blocked on stock camera by A-mount gate, signed read-only firmware partition, and physical-to-encoder-code mapping."
+    },
+    {
+      "id": "PHOTO-OPT-04",
+      "feature": "Manual Lens Compensation IPC (SetManualLensCorrection / PID 0x4098)",
+      "third_party_restricted": true,
+      "category": "REMOVED_AP_UI_LEGACY_CP_ENGINE",
+      "evidence": "STATIC_CONFIRMED",
+      "binary": "cpapp-b.bin + appFw.so",
+      "addresses": ["0x3581b8", "0x361d68", "0x4719bc", "0x507306", "0x507bb0", "AP:0x171319c", "AP:0x9114ee0"],
+      "gate_logic": "CP IPC handler 0x3581b8 writes 9 bytes into [0x165a720+0xcc9..0xcd1], copied at 0x4719bc and blended into distortion curves at 0x507bb0. However, AP appFw.so has ZERO callers to 0x9114ee0 or PRM_launch_lens_comp (0x4cc9df9).",
+      "impact_on_still_photos": "PlayMemories Lens Compensation functionality is completely unexposed in A7C II UI; additionally, CP's 0x507bb0 only supports 1-parameter scalar sliders (cannot represent arbitrary .lcp multi-order polynomials).",
+      "optimization_feasibility": "LOW (only 1-DOF quadratic approximation; no AP menu/SD import interface)."
+    },
+    {
+      "id": "PHOTO-AF-01",
+      "feature": "Still-Photo AF-C Continuous Tracking Telemetry & Control Range",
+      "third_party_restricted": true,
+      "category": "BRAND_ZFLAG_SOFTWARE_GATE",
+      "evidence": "EMULATION_CONFIRMED",
+      "binary": "cpapp-b.bin",
+      "addresses": ["0xa9902a", "0xa99352", "0xa86cea", "0xa86e62", "0xa92002", "0xa92176", "0x40a480"],
+      "gate_logic": "Z=1 (non-Sony LensModelID) sets cmd 0x0a z_mask (0x41..0x4a/0x5f) to skip high-rate telemetry fields, clamps AF_TRACK_RANGE to 0x7FFF (half range), and zeroes P[0x15b..0x161].",
+      "impact_on_still_photos": "Directly affects AF-C tracking responsiveness, focus jump range, and continuous burst keeper rate in still photography.",
+      "optimization_feasibility": "HIGH_IN_RESEARCH (Phase 6 P1a/P1b/P2a/P3 offline candidate patches verified in emulation; hardware validation pending non-invasive LIF capture)."
+    },
+    {
+      "id": "PHOTO-AF-02",
+      "feature": "High-Speed Iris Drive during Still AF-C (0x1639)",
+      "third_party_restricted": true,
+      "category": "BRAND_ZFLAG_AND_ALLOWLIST_GATE",
+      "evidence": "EMULATION_CONFIRMED",
+      "binary": "cpapp-b.bin",
+      "addresses": ["0xa91d3c", "0xa8437e", "0x407a14"],
+      "gate_logic": "0xa91d3c checks cmd 0x3d + P[0x15c] bit 7 + P[0x15f] bit 7 (wiped by Z=1), with fallback to hardcoded Sony LensModelID allowlist (0x8024, 0x8050/52/53/54/5a/5b, 0x8137..0x813c). Associated DividedInfo 0x0b/0x0c/0x0e and cmd 0x51..0x53.",
+      "impact_on_still_photos": "Reduces aperture actuation speed when stopping down / tracking focus in AF-C still bursts.",
+      "optimization_feasibility": "MEDIUM_CONDITIONAL (requires third-party lens to actually implement LIF cmd 0x51..0x53 / DividedInfo 0x0b/0x0c/0x0e; unverified on real Sigma/Tamron hardware)."
+    },
+    {
+      "id": "PHOTO-AF-03",
+      "feature": "PDAF ZPD Exit-Pupil Eclipse Calibration (lensfile.bin & DividedInfo 0x00)",
+      "third_party_restricted": false,
+      "category": "CALIBRATION_DATA_DEPENDENCY",
+      "evidence": "STATIC_CONFIRMED",
+      "binary": "lensfile.bin + cpapp-b.bin",
+      "addresses": ["0x513a08", "0xb52414", "0xce7120"],
+      "gate_logic": "lensfile.bin stores 57 Sony/Zeiss VX 'LF'/'ED' ZPD exit-pupil eclipse tables. Third-party lenses must provide DividedInfoEclipseCom (0x00) over LIF or use generic exit-pupil fallback.",
+      "impact_on_still_photos": "Affects wide-aperture peripheral PDAF phase calibration (not image vignetting). Adobe .lcp files do NOT contain PDAF exit-pupil geometry and cannot replace lensfile.bin.",
+      "optimization_feasibility": "NOT_APPLICABLE_FOR_LCP (requires optical bench PDAF exit-pupil characterization, not image-plane vignetting profiles)."
+    },
+    {
+      "id": "PHOTO-IBIS-01",
+      "feature": "Still-Photo 5-Axis Coordinated Body + Lens Stabilization (IBIS + OIS Sync, 0x2779)",
+      "third_party_restricted": true,
+      "category": "BRAND_ZFLAG_AND_PROTOCOL_GATE",
+      "evidence": "STATIC_CONFIRMED",
+      "binary": "cpapp-b.bin",
+      "addresses": ["0xa98c76", "0x4049bc", "0xa91da8", "0x407a14"],
+      "gate_logic": "0xa98c76 requires 0xa92eb2()==5, DividedInfo 0x0a (Z-Flag gated), cmd 0x5b/0x5c, and 0xa9125c(). 0x4049bc clamps cmd 0x5b coordinated-IS mode to P[0x161] bits[2:1] (wiped by Z=1).",
+      "impact_on_still_photos": "Third-party stabilized lenses (OS/VC) cannot engage full coordinated body+lens IS sync; fall back to standard split-axis IS.",
+      "optimization_feasibility": "LOW_TO_MEDIUM (requires proprietary lens-side gyro/OIS sync protocol cmd 0x5b/0x5c + DividedInfo 0x0a calibration, which third-party lenses likely do not implement identically to Sony OSS)."
+    },
+    {
+      "id": "PHOTO-OPT-05",
+      "feature": "Teleconverter (SEL14TC / SEL20TC) Compatibility",
+      "third_party_restricted": true,
+      "category": "PHYSICAL_HARDWARE_AND_ALLOWLIST",
+      "evidence": "STATIC_CONFIRMED",
+      "binary": "cpapp-b.bin + lensfile.bin",
+      "addresses": ["lensfile.bin:VX89058924", "0xa9902a"],
+      "gate_logic": "Protruding front element of Sony FE teleconverters physically collides with non-compatible rear lens elements + firmware LensModelID/TC pairing tables.",
+      "impact_on_still_photos": "Third-party E-mount telephoto lenses cannot use Sony FE 1.4x/2.0x teleconverters.",
+      "optimization_feasibility": "NONE (physical mechanical/optical incompatibility + firmware allowlist)."
+    },
+    {
+      "id": "PHOTO-FEAT-01",
+      "feature": "Focus Bracketing (Still Multi-Frame Stacking)",
+      "third_party_restricted": false,
+      "category": "UNRESTRICTED_CAPABILITY_BASED",
+      "evidence": "STATIC_CONFIRMED",
+      "binary": "cpapp-b.bin + appFw.so",
+      "addresses": ["0x39d3a0", "0x366504"],
+      "gate_logic": "lc_FocusBrk.cpp (0x39d3a0) checks focus drive capability [0x1abb558+0x26] & mode; zero LensModelID or Z-Flag brand gate.",
+      "impact_on_still_photos": "Works natively on AF-capable third-party E-mount lenses.",
+      "optimization_feasibility": "NONE_NEEDED"
+    },
+    {
+      "id": "PHOTO-FEAT-02",
+      "feature": "Anti-Distortion / Electronic Shutter & Still Burst Rate (10 fps on A7C II)",
+      "third_party_restricted": false,
+      "category": "UNRESTRICTED_ON_A7C2_HARDWARE",
+      "evidence": "STATIC_CONFIRMED",
+      "binary": "appFw.so + cpapp-b.bin",
+      "addresses": ["AP:0x4cadc41", "AP:0x4c8a250"],
+      "gate_logic": "Anti-distortion shutter exclusions (PRM_HAITA) depend only on sensor readout/flash/pixel-shift mode. A7C II's 10 fps max burst ceiling sits below Sony's shared 15 fps third-party cap.",
+      "impact_on_still_photos": "No third-party frame-rate or electronic-shutter penalty on A7C II still shooting.",
+      "optimization_feasibility": "NONE_NEEDED"
+    }
+  ]
+}
