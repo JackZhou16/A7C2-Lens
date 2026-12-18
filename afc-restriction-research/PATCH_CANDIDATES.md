@@ -2,6 +2,9 @@
 
 > **安全边界声明**：本目录及 [`patches/`](patches) 下的全部文件均为**独立离线研究补丁**（`.patch.json` 与 `.hexpatch`），**严禁覆盖原始 `cpapp-b.bin`、严禁生成真机可刷写固件包、严禁修改原厂签名/安全校验机制、严禁自动刷写相机**。全部补丁仅在本地内存副本上经 `objdump` 反汇编与 Thumb-2 仿真器逐一单独验证。
 
+> [!IMPORTANT]
+> **2026-12-14 更新：`P2b_cmd3d_afc_caps` 已撤回推荐。** 复审发现它还保留了 `P[0x178]` 与 `P[0x162]` 的全部位（bits 1..5 进入非 AF-C 路径），解锁范围大于下文所述。集成到 `a7c2-tools` 的可选项现只使用 `P2a` 的 4 字节纯数据改动，`cmd 0x3d` 清洗器保持原厂并作为守卫。下文 `P2b` 规格保留作研究记录；详见 [`../firmware-integration/AFC_OPTION_STATUS.md`](../firmware-integration/AFC_OPTION_STATUS.md)。
+
 ---
 
 ## 1. 原始固件基准信息
@@ -24,7 +27,7 @@
 | `P1a_cmd0a_telemetry_gates` | P1 | 6B | 代码 (`0xa9200c/217a`) | 单独打补丁受双锁制约（0 字段新增），用于验证双锁机制 | 零变化 | 极高 | 仅诊断研究 | [`P1a.patch.json`](patches/P1a_cmd0a_telemetry_gates.patch.json) / [`.hexpatch`](patches/P1a_cmd0a_telemetry_gates.hexpatch) |
 | `P1b_ec_packet_gates` | P1 | 4B | 代码 (`0xa86cf0/e68`) | 单锁立即保留 `cmd 0x28/0x35` EC 状态字节与 9B 环区 | 零变化 | 中 | 非 AF-C 核心 | [`P1b.patch.json`](patches/P1b_ec_packet_gates.patch.json) / [`.hexpatch`](patches/P1b_ec_packet_gates.hexpatch) |
 | **`P2a_afc_zmask_data_only`** | **P2** | **4B** | **纯数据 (`0x404e70`)** | **按镜头实际声明解锁全部 11 条 AF-C 异步命令 (`0x41..0x4a, 0x5f`) 及 87 处门控** | **零变化** | **极高（原生 `cmd 0x01` 过滤）** | **★ 首选主补丁** | [`P2a.patch.json`](patches/P2a_afc_zmask_data_only.patch.json) / [`.hexpatch`](patches/P2a_afc_zmask_data_only.hexpatch) |
-| **`P2b_cmd3d_afc_caps`** | **P2** | **6B** | **代码 (`0xa9936a/6e/8a`)** | **仅保留 `P[0x160]` (`0xFFFF` 量程)、`P[0x162]` (`0x43` 扩展)、`P[0x176..177]` (`0x5f` 频率)** | **零变化** | **极高（旧镜原生报 0）** | **★ 推荐配套补丁** | [`P2b.patch.json`](patches/P2b_cmd3d_afc_caps.patch.json) / [`.hexpatch`](patches/P2b_cmd3d_afc_caps.hexpatch) |
+| **`P2b_cmd3d_afc_caps`** | **P2** | **6B** | **代码 (`0xa9936a/6e/8a`)** | **仅保留 `P[0x160]` (`0xFFFF` 量程)、`P[0x162]` (`0x43` 扩展)、`P[0x176..177]` (`0x5f` 频率)** | **零变化** | **极高（旧镜原生报 0）** | ~~★ 推荐配套补丁~~ **已撤回（见上方更新）** | [`P2b.patch.json`](patches/P2b_cmd3d_afc_caps.patch.json) / [`.hexpatch`](patches/P2b_cmd3d_afc_caps.hexpatch) |
 | `P3_cmd06_afc_feedback` | P3 | 8B | 代码 (`0xa9956e/70/74`) | 保留 `cmd 0x06` field `0x41` 次级对焦位置与 `0xa5f958` bits[6:5] | 零变化 | 中高 | 可选增强 | [`P3.patch.json`](patches/P3_cmd06_afc_feedback.patch.json) / [`.hexpatch`](patches/P3_cmd06_afc_feedback.hexpatch) |
 | `P4_local_z_proxy_cmd_filter` | P4 | 4B | 代码 (`0x404e26`) | 仅在 `0x404de0` 内代理 `Z=0`（放行全部 34 条镜头声明高阶命令） | 零变化 | 高（面较宽） | 备选（次于 P2a） | [`P4.patch.json`](patches/P4_local_z_proxy_cmd_filter.patch.json) / [`.hexpatch`](patches/P4_local_z_proxy_cmd_filter.hexpatch) |
 
@@ -77,7 +80,7 @@
 - **回滚方法**：raw `0x2fce70..0x2fce73` 恢复 `00 0c 00 00`，核验 SHA256。
 - **已完成及未完成的验证**：已完成 `STATIC_CONFIRMED` + `EMULATION_CONFIRMED`（`E3`, `F1`, 全 108 项回归测试）；未完成 `HARDWARE_CONFIRMED`（需先经被动总线抓包确认目标实镜 `cmd 0x01` 真实支持位及异步帧时序兼容性）。
 
-### 3.4 `P2b_cmd3d_afc_caps`（优先级 P2 — ★ 推荐配套补丁）
+### 3.4 `P2b_cmd3d_afc_caps`（优先级 P2 — 2026-12-14 已撤回推荐）
 - **原始固件 SHA256**：`cpapp-b.bin = f5a47758...56a1428`（补丁副本 SHA256 `90912ad77a47694c9c2f7c854d084cce475c282fa9249740cc43b28e5fc5d9d3`）
 - **函数地址与文件偏移**：函数 `0xa99352` (`cmd 0x3d` 清洗器) 内 3 处：`0xa9936a` (raw `0x99136a`, 2B)、`0xa9936e` (raw `0x99136e`, 2B)、`0xa9938a` (raw `0x99138a`, 2B)，合计 6 字节
 - **原始指令及字节**：
