@@ -2,6 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Firmware: ILCE-7CM2 2.01](https://img.shields.io/badge/Firmware-ILCE--7CM2%202.01%20ALLLANG-orange.svg)](#固件分析基线)
+[![Research Progress: 2026-12-18](https://img.shields.io/badge/Progress-2026--12--18-informational.svg)](#当前研究进度2026-12-18)
 [![Offline Tests: 123 Passed](https://img.shields.io/badge/Tests-123%2F123%20Passed%20(with%20local%20FW)-brightgreen.svg)](#复现验证与自动化测试)
 
 基于 Sony **ILCE-7CM2 (A7C II)** 官方固件 `2.01 ALLLANG`，对第三方 E 卡口镜头（Sigma、Tamron 等）在软件准入、通信协议、能力位清洗、光学校正与 **AF-C 连续自动对焦控制链** 上的限制机制进行系统性机器指令级逆向、反事实仿真与最小离线补丁研究。
@@ -38,7 +39,7 @@
 - **首选最小主补丁 [`P2a_afc_zmask_data_only`](afc-restriction-research/patches/P2a_afc_zmask_data_only.patch.json)**（`0x404e70` **纯数据 4 字节**：`00 0c 00 00 → ff 0f 00 40`）：
   - **零代码指令改动**，保留真实 `LensModelID` 与全局 `Z=1`，仅允许第三方镜头使用其自身 `cmd 0x01` 声明支持的 `0x41..0x4a, 0x5f` 共 11 条 AF-C 专用命令；
   - 对 Sony 原厂镜头行为 **100% 不变**；对不支持高阶命令的旧第三方镜头（Group F）因前置 `0x404e38` 校验仍 **100% 安全回退**至同步 `0x1d/0x3c`。
-- **推荐配套补丁 [`P2b_cmd3d_afc_caps`](afc-restriction-research/patches/P2b_cmd3d_afc_caps.patch.json)**（`0xa9936a/6e/8a` 共 **6 字节**）：在 `0xa99352` 内仅保留 `P[0x160]`（`0xFFFF` 量程）、`P[0x162]` 与 `P[0x176..0x177]`（配合 `P2a` 启用 `cmd 0x5f`）。
+- ~~推荐配套补丁~~ **已撤回（2026-12-14）**：[`P2b_cmd3d_afc_caps`](afc-restriction-research/patches/P2b_cmd3d_afc_caps.patch.json)（`0xa9936a/6e/8a` 共 **6 字节**）：在 `0xa99352` 内仅保留 `P[0x160]`（`0xFFFF` 量程）、`P[0x162]` 与 `P[0x176..0x177]`（配合 `P2a` 启用 `cmd 0x5f`）。复审发现它同时保留了 `P[0x178]` 与 `P[0x162]` 全部位（bits 1..5 进入非 AF-C 路径），范围超出预期，详见 [`firmware-integration/AFC_OPTION_STATUS.md`](firmware-integration/AFC_OPTION_STATUS.md)。
 
 详细规格、双锁实验（`P1a`）、EC 状态包（`P1b`）、反馈保留（`P3`）与局部代理（`P4`）见 [`PATCH_CANDIDATES.md`](afc-restriction-research/PATCH_CANDIDATES.md) 及 [`SIGMA_RISK_REVIEW_2026-12-03.md`](afc-restriction-research/SIGMA_RISK_REVIEW_2026-12-03.md)。
 
@@ -49,6 +50,24 @@
 - **直接写入原厂固件受 5 重壁垒阻断**：`lensfile.bin` 仅含 57 支镜头 PDAF ZPD 出瞳 `"LF"/"ED"` 数据（不含像差表）；`OldAmtCL.bin` 被 `0xa84c90` 硬门控在 LA-EA A 卡口转接环路径（`[0x19f996c] == 5`），原生 E 卡口永不触发；`SetManualLensCorrection`（`PID 0x4098`）在 `appFw.so` 侧已无 UI/调用入口。
 - **原生 E 卡口 9 字节全画幅 LIF 完全开放**：`0xa981f4` 仅查 `P[0x52] & 0x60 == 0x60`（**不受 `Z=1` 影响**），现代 Sigma/Tamron 已原生支持 16 点全画幅暗角/色差/畸变；无内置 ROM 的老/手动镜头可通过**支持 `.lcp` 导入的智能电子卡口转接环（LIF 中间层）**无损实现机内实时矫正。
 - **静态照片真实受限盘点**：重点分化在 AF-C 追焦（`PHOTO-AF-01`）、AF-C 高速光圈 `0x1639`（`0xa91d3c`）、19 点畸变 `0x7983`（`0xa9835e`）与静态协同防抖 `0x2779`（`0xa98c76`）；对焦包围（`0x39d3a0`）、防畸变电子快门及 A7C II 10 fps 静态连拍均无第三方门控。
+
+---
+
+## 当前研究进度（2026-12-18）
+
+| 阶段 | 内容 | 离线状态 | 实机状态 |
+|---|---|---|---|
+| Phase 1–5 | 第三方镜头识别、能力位清洗与 17 项限制（[`third-party-lens-research/`](third-party-lens-research)） | 完成，46 项测试 | — |
+| Phase 6 | AF-C 控制链逆向、18 组反事实仿真、P1–P4 候选补丁（[`afc-restriction-research/`](afc-restriction-research)） | 完成，62 项测试 | 未验证 |
+| Phase 7 | 静态照片限制盘点与 `.lcp` 光学校正编解码（[`photo-lens-optimization-research/`](photo-lens-optimization-research)） | 完成，15 项测试 | 未验证 |
+| 集成 | `P2a` 4 字节 AF-C 选项进入 `a7c2-tools`（默认关闭，PR [QAQLeonard/a7c2-tools#122](https://github.com/QAQLeonard/a7c2-tools/pull/122) 待合并）；`P2b` 已撤回（[`firmware-integration/AFC_OPTION_STATUS.md`](firmware-integration/AFC_OPTION_STATUS.md)） | 离线反汇编与仿真通过 | **待实镜验收** |
+| Phase 8 | 副厂镜头白平衡偏移：按 CP 镜头分类字节 `0x1b1ad1d` 仅对副厂镜头叠加 A-B/G-M 偏移（[`wb-offset-research/`](wb-offset-research)） | 已实现，5 组取值 × 3000 输入等价检查通过 | **待实拍**（取景/JPEG/ARW） |
+| 后续 | 白平衡机内菜单（“水下自动”代理模式，需约 84 字节 AP 空闲代码）、AWB 调校表、`P[0x160]` 量程按位方案 | 研究中 | — |
+
+### Phase 8 要点：副厂镜头白平衡偏移
+- **成因**：固件没有逐镜头的白平衡色彩校正，只有暗角、色差、畸变与色彩阴影；部分副厂镜头整体偏黄属于镜头透射特性，AWB 在标准/氛围优先下还会刻意保留这部分暖调。
+- **实现**：原地改写 CP 打包函数窗口 `0x24d9d8..0x24da32`（90 字节，无代码洞、无远跳转），把固定 A-B/G-M 偏移加到所有白平衡模式（含 AWB）的原生微调上；默认只在 `Z=1`（副厂 E 卡口）时生效。成像引擎参数 `0x2026` 全固件只有 `0x251188` 一处写入，因此偏移会进入实际增益，而机身记录的“微调”元数据大概率不含偏移。
+- **证据**：[`wb-offset-research/REPORT.md`](wb-offset-research/REPORT.md)（实现、寄存器/入口审计、验证矩阵、实拍步骤）；[`wb-offset-research/MENU_AWB_RESEARCH.md`](wb-offset-research/MENU_AWB_RESEARCH.md)（机内菜单三条路线与 AWB 优先级函数 `0x257628`）。
 
 ---
 
@@ -87,7 +106,7 @@ A7C2-Lens/
     │   └── *.patch.json / *.hexpatch          # P1a / P1b / P2a / P2b / P3 / P4 离线补丁定义
     └── tests/
         └── test_afc_restrictions.py           # 62 项 AF-C 门控、补丁与异常回退回归测试
-└── photo-lens-optimization-research/          # Phase 7：静态照片限制全量盘点与 Adobe .lcp 机内集成研究
+├── photo-lens-optimization-research/          # Phase 7：静态照片限制全量盘点与 Adobe .lcp 机内集成研究
     ├── REPORT.md                              # Phase 7 主报告（.lcp 机内集成可行性与静态照片限制评估）
     ├── OPTICAL_CORRECTION_FORMAT.md           # lensfile.bin / OldAmtCL.bin / 6B/8B/9B 编解码与 ARW 标签规范
     ├── STILL_PHOTO_RESTRICTION_MATRIX.json    # 静态照片第三方限制与优化路径结构化矩阵
@@ -99,6 +118,11 @@ A7C2-Lens/
     │   └── sample_sigma_24_70_f28_dg_dn.lcp   # 测试用 Adobe .lcp 配置文件
     └── tests/
         └── test_photo_lcp_optimization.py     # 15 项光学编解码、门控与 .lcp 端到端回归测试
+├── firmware-integration/                      # 候选补丁进入 a7c2-tools 构建器后的集成进度
+│   └── AFC_OPTION_STATUS.md                   # P2a 4 字节 AF-C 选项现状与 P2b 撤回说明
+└── wb-offset-research/                        # Phase 8：副厂镜头白平衡偏移
+    ├── REPORT.md                              # 实现、审计、验证矩阵与实拍步骤
+    └── MENU_AWB_RESEARCH.md                   # 机内菜单微调路线与 AWB 优化研究
 ```
 
 ---
