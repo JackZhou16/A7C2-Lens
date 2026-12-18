@@ -62,10 +62,11 @@
 | Phase 7 | 静态照片限制盘点与 `.lcp` 光学校正编解码（[`photo-lens-optimization-research/`](photo-lens-optimization-research)） | 完成，15 项测试 | 未验证 |
 | 集成 | `P2a` 4 字节 AF-C 选项进入 `a7c2-tools`（默认关闭，PR [QAQLeonard/a7c2-tools#122](https://github.com/QAQLeonard/a7c2-tools/pull/122) 待合并）；`P2b` 已撤回（[`firmware-integration/AFC_OPTION_STATUS.md`](firmware-integration/AFC_OPTION_STATUS.md)） | 离线反汇编与仿真通过 | **待实镜验收** |
 | Phase 8 | 副厂镜头白平衡偏移：按 CP 镜头分类字节 `0x1b1ad1d` 仅对副厂镜头叠加 A-B/G-M 偏移（[`wb-offset-research/`](wb-offset-research)） | 已实现，5 组取值 × 3000 输入等价检查通过 | **待实拍**（取景/JPEG/ARW） |
+| Phase 9 | 原厂镜头光学校正数据流、机内数据盘点、送引擎处挂钩（`0x34d520`）、机身替 Sigma 计算光学曲线的可行性（[`lens-correction-research/`](lens-correction-research)） | 静态分析与 Unicorn 仿真；挂钩点验证通过 | 未实现，未实拍 |
 | 后续 | 白平衡机内菜单（“水下自动”代理模式，需约 84 字节 AP 空闲代码）、AWB 调校表、`P[0x160]` 量程按位方案 | 研究中 | — |
 
 ### Phase 8 要点：副厂镜头白平衡偏移
-- **成因**：固件没有逐镜头的白平衡色彩校正，只有暗角、色差、畸变与色彩阴影；部分副厂镜头整体偏黄属于镜头透射特性，AWB 在标准/氛围优先下还会刻意保留这部分暖调。
+- **成因**：固件没有逐镜头的白平衡色彩校正，只有暗角、色差、畸变，以及出瞳类曲线（Phase 7 曾称“色彩阴影”，Phase 9 已更正）；部分副厂镜头整体偏黄属于镜头透射特性，AWB 在标准/氛围优先下还会刻意保留这部分暖调。
 - **实现**：原地改写 CP 打包函数窗口 `0x24d9d8..0x24da32`（90 字节，无代码洞、无远跳转），把固定 A-B/G-M 偏移加到所有白平衡模式（含 AWB）的原生微调上；默认只在 `Z=1`（副厂 E 卡口）时生效。成像引擎参数 `0x2026` 全固件只有 `0x251188` 一处写入，因此偏移会进入实际增益，而机身记录的“微调”元数据大概率不含偏移。
 - **证据**：[`wb-offset-research/REPORT.md`](wb-offset-research/REPORT.md)（实现、寄存器/入口审计、验证矩阵、实拍步骤）；[`wb-offset-research/MENU_AWB_RESEARCH.md`](wb-offset-research/MENU_AWB_RESEARCH.md)（机内菜单三条路线与 AWB 优先级函数 `0x257628`）。
 
@@ -120,9 +121,15 @@ A7C2-Lens/
         └── test_photo_lcp_optimization.py     # 15 项光学编解码、门控与 .lcp 端到端回归测试
 ├── firmware-integration/                      # 候选补丁进入 a7c2-tools 构建器后的集成进度
 │   └── AFC_OPTION_STATUS.md                   # P2a 4 字节 AF-C 选项现状与 P2b 撤回说明
-└── wb-offset-research/                        # Phase 8：副厂镜头白平衡偏移
-    ├── REPORT.md                              # 实现、审计、验证矩阵与实拍步骤
-    └── MENU_AWB_RESEARCH.md                   # 机内菜单微调路线与 AWB 优化研究
+├── wb-offset-research/                        # Phase 8：副厂镜头白平衡偏移
+│   ├── REPORT.md                              # 实现、审计、验证矩阵与实拍步骤
+│   └── MENU_AWB_RESEARCH.md                   # 机内菜单微调路线与 AWB 优化研究
+└── lens-correction-research/                  # Phase 9：原厂镜头光学校正与第三方镜头颜色适配
+    ├── README.md                              # 本阶段概览与主要结论
+    ├── 2026-12-18-lens-correction.md          # 数据来源、处理链、改写可行性（修正 Phase 7）
+    ├── 2026-12-18-body-data-and-option2.md    # 机内数据盘点、色卡标定、送引擎处挂钩深度检查
+    ├── 2026-12-18-alternatives-and-body-side-compute.md  # 备选方案与机身替 Sigma 计算的可行性
+    └── scripts/                               # 离线检查、OldAmtCL 解码、挂钩仿真（Unicorn）
 ```
 
 ---
