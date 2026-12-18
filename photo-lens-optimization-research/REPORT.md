@@ -1,5 +1,7 @@
 # Sony A7C II（ILCE-7CM2 2.01）静态照片第三方镜头限制深度研究与 Adobe `.lcp` 矫正文件机内集成可行性报告
 
+> **2026-12-18 更正**：本报告关于类型 `0x03`“色彩暗角”的判断、OldAmtCL 查找键偏移和镜头状态缓冲组数已在 [`../lens-correction-research/2026-12-18-lens-correction.md`](../lens-correction-research/2026-12-18-lens-correction.md) 中更正。
+
 > **研究基线**：Sony `ILCE-7CM2` 官方 `2.01 ALLLANG` 固件
 > - `cpapp-b.bin` SHA256：`f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428`
 > - `appFw.so` SHA256：`2ea02f7ecbc5bb917316fe8ef4ce5ffd87eb66efaae78ba2ce11420552df539b`
